@@ -8,7 +8,6 @@
     "url": "https://github.com/FireCMSco/firecms.git"
   },
   "homepage": "https://firecms.co",
-  "packageManager": "pnpm@10.12.1",
   "scripts": {
     "dev": "cd examples/example && run-s dev",
     "pro": "cd examples/example_pro && run-s dev",
