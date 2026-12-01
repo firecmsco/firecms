@@ -449,7 +449,7 @@ fields nobody planned an index for (see the
 [pipelines write-up](/blog/firestore_pipelines)).
 
 If your answer to the question in this article is "Postgres", our sister project
-[Rebase](https://rebase.pro) takes the same idea to a Postgres database you own: one
+[Corabase](https://corabase.dev) takes the same idea to a Postgres database you own: one
 collection definition gives you the API, the access policies and an admin panel.
 
 Either way, choose the database for your data. The admin panel is easier to change later
