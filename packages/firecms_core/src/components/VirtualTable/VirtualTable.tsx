@@ -651,13 +651,16 @@ function MemoizedList({
 const SafeLinkRenderer: React.FC<{
     text: string;
 }> = ({ text }) => {
-    const urlRegex = /https?:\/\/[^\s]+/g;
-    const htmlContent = text.replace(urlRegex, (url) => {
-        // For each URL found, replace it with an HTML <a> tag
-        return `<a href="${url}" class="underline" target="_blank">Link</a><br/>`;
-    });
-
+    // Error messages can quote data, so build elements instead of HTML.
+    // The capture group keeps the URLs in the split result (odd indexes).
+    const parts = text.split(/(https?:\/\/[^\s]+)/g);
     return (
-        <div className={"break-all"} dangerouslySetInnerHTML={{ __html: htmlContent }} />
+        <div className={"break-all"}>
+            {parts.map((part, i) => i % 2 === 1
+                ? <React.Fragment key={i}>
+                    <a href={part} className="underline" target="_blank" rel="noopener noreferrer">Link</a><br/>
+                </React.Fragment>
+                : part)}
+        </div>
     );
 };

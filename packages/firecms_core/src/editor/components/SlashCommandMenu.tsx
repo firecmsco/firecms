@@ -216,7 +216,9 @@ const autocompleteSuggestionItem: SuggestionItem = {
             let parsedDoc;
 
             if (isHTML) {
-                const div = document.createElement("div");
+                // An inert document: a div from the live document would load
+                // <img> and run its onerror while being parsed.
+                const div = document.implementation.createHTMLDocument("").createElement("div");
                 div.innerHTML = unescapedResult;
                 parsedDoc = DOMParser.fromSchema(view.state.schema).parse(div);
             } else {

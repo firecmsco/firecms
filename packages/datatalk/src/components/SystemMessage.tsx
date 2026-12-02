@@ -14,6 +14,7 @@ import {
     IconButton,
     Label,
     LoopIcon,
+    sanitizeHtml,
     Skeleton,
     TextField,
     ThumbDownOffAltIcon,
@@ -70,7 +71,7 @@ export function SystemMessage({
             if (element.type === "html") {
                 return <div
                     className={"max-w-full prose dark:prose-invert prose-headings:font-title text-base text-surface-700 dark:text-surface-200"}
-                    dangerouslySetInnerHTML={{ __html: element.content }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(element.content) }}
                     key={index}/>;
             } else if (element.type === "code") {
                 return <CodeBlock key={index}

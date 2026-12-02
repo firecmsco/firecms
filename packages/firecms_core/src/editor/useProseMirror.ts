@@ -31,7 +31,9 @@ export function useProseMirror(options: UseProseMirrorOptions) {
                 if (options.content.trim() === "") {
                     doc = schema.node("doc", null, [schema.node("paragraph")]);
                 } else if (options.content.startsWith("<")) {
-                    const temp = document.createElement("div");
+                    // An inert document: a div from the live document would
+                    // load <img> and run its onerror while being parsed.
+                    const temp = document.implementation.createHTMLDocument("").createElement("div");
                     temp.innerHTML = options.content;
                     doc = ProseMirrorDOMParser.fromSchema(schema).parse(temp);
                 } else {

@@ -74,6 +74,7 @@
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "date-fns": "^3.6.0",
+    "dompurify": "^3.4.13",
     "markdown-it": "^14.2.0",
     "react-dropzone": "^14.3.8",
     "react-fast-compare": "^3.2.2",

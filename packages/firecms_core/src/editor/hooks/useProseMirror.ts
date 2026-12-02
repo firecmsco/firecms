@@ -72,7 +72,9 @@ export function useProseMirror({ initialContent, editable = true, handleImageUpl
                 // Strip inline styles and classes from pasted HTML so we don't
                 // get textStyle marks (color, font-size, etc.) that have no
                 // markdown representation. This makes paste look consistent.
-                const div = document.createElement("div");
+                // An inert document: a div from the live document would load
+                // <img> and run its onerror while being parsed.
+                const div = document.implementation.createHTMLDocument("").createElement("div");
                 div.innerHTML = html;
                 div.querySelectorAll("*").forEach((el) => {
                     el.removeAttribute("style");
