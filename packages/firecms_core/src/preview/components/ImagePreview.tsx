@@ -1,6 +1,6 @@
 import React, { CSSProperties, useMemo } from "react";
 
-import { getThumbnailMeasure } from "../util.js";
+import { getThumbnailMeasure, sanitizeUrl } from "../util.js";
 import { PreviewSize } from "../PropertyPreviewProps.js";
 import { ContentCopyIcon, IconButton, OpenInNewIcon, Tooltip } from "@firecms/ui";
 
@@ -94,7 +94,7 @@ export function ImagePreview({
                         className="invisible group-hover:visible"
                         variant={"filled"}
                         component={"a" as React.ElementType}
-                        href={url}
+                        href={sanitizeUrl(url)}
                         rel="noopener noreferrer"
                         target="_blank"
                         size={"smallest"}

@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 
 import { ImagePreview } from "./ImagePreview.js";
-import { getThumbnailMeasure } from "../util.js";
+import { getThumbnailMeasure, sanitizeUrl } from "../util.js";
 import { PreviewType } from "../../types/index.js";
 import { PreviewSize } from "../PropertyPreviewProps.js";
 import { cls, DescriptionIcon, OpenInNewIcon, Tooltip, Typography } from "@firecms/ui";
@@ -34,7 +34,7 @@ export function UrlComponentPreview({
         if (!url || !url.trim()) return <EmptyValue />;
         return (
             <a className="flex gap-4 break-words items-center font-medium text-primary visited:text-primary dark:visited:text-primary dark:text-primary"
-                href={url}
+                href={sanitizeUrl(url)}
                 rel="noopener noreferrer"
                 onMouseDown={(e: React.MouseEvent) => {
                     e.preventDefault();
@@ -62,7 +62,7 @@ export function UrlComponentPreview({
         return (
             <Tooltip title={hint}>
                 <a
-                    href={url}
+                    href={sanitizeUrl(url)}
                     rel="noopener noreferrer"
                     target="_blank"
                     onClick={(e) => e.stopPropagation()}
