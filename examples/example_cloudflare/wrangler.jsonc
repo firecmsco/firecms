@@ -1,0 +1,41 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "firecms-example-cloudflare",
+  // The Worker: FireCMS API under /api/firecms. Everything else is the CMS itself.
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "firecms-example",
+      // Any value works locally. Before deploying, run `wrangler d1 create firecms-example`
+      // and paste the id it prints here.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      // Before deploying: `wrangler r2 bucket create firecms-example-files`
+      "bucket_name": "firecms-example-files"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "FIRECMS_REALTIME", "class_name": "FireCMSRealtime" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["FireCMSRealtime"] }
+  ]
+  // Cloudflare Access, for deployed Workers. Set these two (Zero Trust → Access →
+  // Applications → your app) as vars or secrets. Without them a deployed Worker
+  // answers 500 to every API request: it fails closed.
+  //   CF_ACCESS_TEAM_DOMAIN = "<team>.cloudflareaccess.com"
+  //   CF_ACCESS_AUD = "<application AUD tag>"
+}
