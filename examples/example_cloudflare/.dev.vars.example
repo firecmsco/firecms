@@ -1,0 +1,4 @@
+# Local development only. Copied to .dev.vars (gitignored) by `pnpm dev`.
+# Signs you in as this email without Cloudflare Access. The Worker honours it only for
+# requests to localhost, so it cannot open a deployed Worker.
+FIRECMS_DEV_USER=dev@example.com
