@@ -8,6 +8,7 @@ import {
     UploadFileResult
 } from "@firecms/core";
 import { StorageListResponse, StorageMetadataResponse } from "../shared/wire.js";
+import { trimLeadingSlashes, trimSlashes } from "../shared/strings.js";
 import { ApiClient, CLIENT_HEADER, createApiClient, FireCMSApiError } from "./api.js";
 
 export interface R2StorageSourceOptions {
@@ -20,7 +21,7 @@ const PASSTHROUGH_URL = /^(https?:|data:|blob:)/i;
 /** `r2://bucket/key` → `key`; anything else is already a key. */
 export function storageKey(pathOrUrl: string): string {
     const match = /^r2:\/\/[^/]+\/(.+)$/.exec(pathOrUrl);
-    return (match ? match[1] : pathOrUrl).replace(/^\/+/, "");
+    return trimLeadingSlashes(match ? match[1] : pathOrUrl);
 }
 
 function makeReference(bucket: string, fullPath: string): StorageReference {
@@ -84,7 +85,7 @@ export function createR2StorageSource(options: R2StorageSourceOptions = {}): Sto
     return {
         async uploadFile({ file, fileName, path, metadata, onProgress }: UploadFileProps): Promise<UploadFileResult> {
             const name = fileName ?? file.name;
-            const key = [path?.replace(/^\/+|\/+$/g, ""), name].filter(Boolean).join("/");
+            const key = [path ? trimSlashes(path) : undefined, name].filter(Boolean).join("/");
             // `metadata` follows Firebase's SettableMetadata shape (contentType, customMetadata, ...),
             // which is what FireCMS storage properties pass.
             const headers: Record<string, string> = {

@@ -8,6 +8,7 @@ import {
     UniqueRequest,
     WireSchema
 } from "../shared/wire.js";
+import { trimTrailingSlashes } from "../shared/strings.js";
 import { AuthenticatedUser, Authenticator } from "./auth.js";
 import { D1DatabaseLike, DurableObjectNamespaceLike, ExecutionContextLike, R2BucketLike } from "./cf_types.js";
 import {
@@ -84,7 +85,7 @@ export function createFireCMSWorker<Env = any>(configure: (env: Env) => FireCMSW
 
     const handle = async (request: Request, env: Env, ctx?: ExecutionContextLike): Promise<Response | undefined> => {
         const config = configure(env);
-        const basePath = (config.basePath ?? DEFAULT_BASE_PATH).replace(/\/+$/, "");
+        const basePath = trimTrailingSlashes(config.basePath ?? DEFAULT_BASE_PATH);
         const url = new URL(request.url);
         if (url.pathname !== basePath && !url.pathname.startsWith(basePath + "/")) return undefined;
         const route = url.pathname.slice(basePath.length) || "/";

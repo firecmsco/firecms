@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "@jest/globals";
+import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { createFireCMSWorker, FireCMSWorkerConfig } from "../src/worker";
 import { AuthenticatedUser } from "../src/worker/auth";
 import { createTestD1, createTestR2, createTestRealtime } from "./shims";
@@ -250,6 +250,25 @@ describe("data", () => {
         const res = await t.post("/data/save", { path: "products", entityId: "p9", status: "new", values: { name: "Dup", slug: "blue-hat" } });
         expect(res.status).toBe(409);
         expect(res.json.error.code).toBe("unique_violation");
+        expect(res.json.error.message).toBe("Another entry already has this value (products.slug)");
+    });
+
+    it("hides unexpected error text from the client", async () => {
+        jest.spyOn(console, "error").mockImplementation(() => undefined);
+        invalidateSchema("/api/firecms");
+        const broken = createFireCMSWorker(() => ({
+            db: {
+                prepare: () => { throw new Error("near \"SELEC\": syntax error at secret_table"); },
+                batch: async () => []
+            },
+            auth: async () => USER
+        }));
+        const res = await broken.fetch(new Request(`${ORIGIN}/api/firecms/schema`));
+        expect(res.status).toBe(500);
+        const body = await res.json() as any;
+        expect(body.error.code).toBe("internal");
+        expect(JSON.stringify(body)).not.toContain("secret_table");
+        jest.restoreAllMocks();
     });
 
     it("checks unique values, excluding the entity itself", async () => {

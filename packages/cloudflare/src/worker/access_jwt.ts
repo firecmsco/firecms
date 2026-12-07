@@ -6,6 +6,8 @@
  * are rejected before any key is looked up.
  */
 
+import { trimTrailingSlashes } from "../shared/strings.js";
+
 export interface AccessClaims {
     aud: string | string[];
     email?: string;
@@ -40,7 +42,7 @@ export class AccessJwtError extends Error {
 }
 
 export function normalizeTeamDomain(teamDomain: string): string {
-    return teamDomain.replace(/^https?:\/\//, "").replace(/\/+$/, "");
+    return trimTrailingSlashes(teamDomain.replace(/^https?:\/\//, ""));
 }
 
 export async function verifyAccessJwt(token: string, options: VerifyOptions): Promise<AccessClaims> {

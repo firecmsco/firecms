@@ -1,4 +1,5 @@
 import { DEFAULT_BASE_PATH, WireError } from "../shared/wire.js";
+import { trimTrailingSlashes } from "../shared/strings.js";
 
 export class FireCMSApiError extends Error {
     readonly status: number;
@@ -26,7 +27,7 @@ export interface ApiClient {
 export const CLIENT_HEADER = { "x-firecms-client": "firecms-cloudflare" };
 
 export function createApiClient(baseUrl: string = DEFAULT_BASE_PATH): ApiClient {
-    const base = baseUrl.replace(/\/+$/, "");
+    const base = trimTrailingSlashes(baseUrl);
     const url = (route: string) => base + route;
 
     const request = async (route: string, init: RequestInit): Promise<Response> => {
