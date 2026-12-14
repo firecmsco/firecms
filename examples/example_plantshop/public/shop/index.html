@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Leaf &amp; Pot · plant shop demo</title>
+    <!--
+      The public storefront. Plain HTML and JS, no build step: it reads the same D1
+      tables FireCMS edits, through the read-only /api/shop routes in worker/index.ts.
+      Edit a plant in the CMS, reload this page, and the change is here.
+    -->
+    <style>
+        :root {
+            --green: #2F7D4F;
+            --clay: #C8643B;
+            --ink: #1F2A22;
+            --muted: #66736A;
+            --paper: #F7F5EF;
+            --card: #FFFFFF;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+            background: var(--paper);
+            color: var(--ink);
+        }
+        header {
+            padding: 40px 24px 16px;
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        h1 { margin: 0; font-size: 34px; letter-spacing: -0.5px; }
+        h1 span { color: var(--green); }
+        .tagline { margin: 6px 0 0; color: var(--muted); }
+        .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+        .filters button {
+            border: 1px solid #D8D4C8;
+            background: var(--card);
+            color: var(--ink);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font: inherit;
+            cursor: pointer;
+        }
+        .filters button[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 16px 24px 56px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: var(--card);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 8px 24px rgba(31, 42, 34, .06);
+            display: flex;
+            flex-direction: column;
+        }
+        .card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #EEE; }
+        .body { padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .category { font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); }
+        .name { font-size: 18px; font-weight: 650; margin: 0; }
+        .latin { font-style: italic; color: var(--muted); font-size: 14px; margin: 0; }
+        .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+        .badge { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: #EEF3EC; color: var(--green); }
+        .badge.pet { background: #FBEDE6; color: var(--clay); }
+        .footer { margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .price { font-size: 18px; font-weight: 700; }
+        .stock { font-size: 13px; color: var(--muted); }
+        .stock.out { color: var(--clay); font-weight: 600; }
+        .empty, .error { grid-column: 1 / -1; color: var(--muted); text-align: center; padding: 48px 0; }
+        footer.note { max-width: 1100px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: 13px; }
+        footer.note a { color: var(--green); }
+    </style>
+</head>
+<body>
+<header>
+    <div>
+        <h1>Leaf <span>&amp;</span> Pot</h1>
+        <p class="tagline">A demo plant shop. Data from Cloudflare D1, images from R2.</p>
+    </div>
+    <div class="filters" id="filters" aria-label="Filter by category"></div>
+</header>
+<main id="plants" aria-live="polite">
+    <p class="empty">Loading plants…</p>
+</main>
+<footer class="note">
+    Managed with FireCMS on Cloudflare. Plants not marked "Published" stay hidden.
+</footer>
+
+<script type="module">
+    const LIGHT = { low: "Low light", medium: "Medium light", bright: "Bright light", direct: "Full sun" };
+    const grid = document.getElementById("plants");
+    const filters = document.getElementById("filters");
+    let plants = [];
+    let selected = "All";
+
+    // Text goes in with textContent, never innerHTML: these strings come from the CMS.
+    function el(tag, props = {}, children = []) {
+        const node = document.createElement(tag);
+        for (const [key, value] of Object.entries(props)) {
+            if (key === "text") node.textContent = value;
+            else if (key === "class") node.className = value;
+            else node.setAttribute(key, value);
+        }
+        for (const child of children) if (child) node.append(child);
+        return node;
+    }
+
+    function money(value, currency) {
+        return new Intl.NumberFormat(undefined, { style: "currency", currency: currency || "EUR" }).format(value);
+    }
+
+    function card(plant) {
+        const price = plant.from_price ?? plant.price;
+        const soldOut = plant.stock <= 0;
+        const image = plant.main_image
+            ? el("img", { src: "/api/shop/image?key=" + encodeURIComponent(plant.main_image), alt: plant.name, loading: "lazy" })
+            : el("img", { alt: "" });
+        return el("article", { class: "card" }, [
+            image,
+            el("div", { class: "body" }, [
+                plant.category && el("span", { class: "category", text: plant.category }),
+                el("h2", { class: "name", text: plant.name }),
+                plant.latin_name && el("p", { class: "latin", text: plant.latin_name }),
+                el("div", { class: "badges" }, [
+                    plant.light && el("span", { class: "badge", text: LIGHT[plant.light] ?? plant.light }),
+                    plant.difficulty && el("span", { class: "badge", text: plant.difficulty[0].toUpperCase() + plant.difficulty.slice(1) }),
+                    plant.pet_friendly ? el("span", { class: "badge pet", text: "Pet friendly" }) : null
+                ]),
+                el("div", { class: "footer" }, [
+                    el("span", { class: "price", text: "from " + money(price, plant.currency) }),
+                    el("span", { class: "stock" + (soldOut ? " out" : ""), text: soldOut ? "Sold out" : plant.stock + " in stock" })
+                ])
+            ])
+        ]);
+    }
+
+    function render() {
+        const categories = ["All", ...new Set(plants.map(p => p.category).filter(Boolean))];
+        filters.replaceChildren(...categories.map(name => {
+            const button = el("button", { type: "button", "aria-pressed": String(name === selected), text: name });
+            button.addEventListener("click", () => { selected = name; render(); });
+            return button;
+        }));
+        const shown = plants.filter(p => selected === "All" || p.category === selected);
+        grid.replaceChildren(...(shown.length
+            ? shown.map(card)
+            : [el("p", { class: "empty", text: "No plants here yet. Publish one in the CMS." })]));
+    }
+
+    async function load() {
+        try {
+            const response = await fetch("/api/shop/plants");
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            plants = (await response.json()).plants;
+            render();
+        } catch (e) {
+            grid.replaceChildren(el("p", { class: "error", text: "Could not load the plants (" + e.message + ")." }));
+        }
+    }
+
+    load();
+</script>
+</body>
+</html>

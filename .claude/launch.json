@@ -166,6 +166,21 @@
         "--strictPort"
       ],
       "port": 5184
+    },
+    {
+      "name": "example-plantshop",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "examples/example_plantshop",
+        "--",
+        "--port",
+        "5185",
+        "--strictPort"
+      ],
+      "port": 5185
     }
   ]
 }

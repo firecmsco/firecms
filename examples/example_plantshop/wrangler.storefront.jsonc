@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The public storefront: a second, open Worker on the same D1 database and R2 bucket.
+  // The admin Worker (wrangler.jsonc) stays behind Cloudflare Access.
+  // Deploy with `pnpm deploy:storefront`. Do not turn on Access for this one.
+  "name": "firecms-plantshop-store",
+  "main": "worker/storefront.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public/shop",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "firecms-plantshop",
+      // Same database as the admin Worker (wrangler.jsonc).
+      "database_id": "42a8d7bb-779d-43a0-bb41-794656a3fa56"
+    }
+  ],
+  "r2_buckets": [
+    { "binding": "BUCKET", "bucket_name": "firecms-plantshop-files" }
+  ]
+}
