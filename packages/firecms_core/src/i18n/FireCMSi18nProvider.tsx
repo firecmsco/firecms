@@ -28,7 +28,8 @@ const localeLoaders: Record<string, () => Promise<FireCMSTranslations>> = {
     it: () => import("../locales/it.js").then((m) => m.it),
     hi: () => import("../locales/hi.js").then((m) => m.hi),
     pt: () => import("../locales/pt.js").then((m) => m.pt),
-    pl: () => import("../locales/pl.js").then((m) => m.pl)
+    pl: () => import("../locales/pl.js").then((m) => m.pl),
+    ja: () => import("../locales/ja.js").then((m) => m.ja)
 };
 
 /**
