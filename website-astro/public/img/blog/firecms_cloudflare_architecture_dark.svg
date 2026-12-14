@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" font-family="Rubik, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7C8799"/>
+    </marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#F38020"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="#12151B"/>
+
+  <!-- Cloudflare frame -->
+  <rect x="270" y="24" width="906" height="612" rx="22" fill="#18140F" stroke="#F38020" stroke-width="1.5" stroke-dasharray="7 6"/>
+  <text x="294" y="54" font-size="15" font-weight="700" fill="#FB923C">Cloudflare</text>
+
+  <!-- People -->
+  <rect x="24" y="150" width="200" height="96" rx="16" fill="#1B1F27" stroke="#3A4250" stroke-width="1.5"/>
+  <text x="124" y="190" text-anchor="middle" font-size="19" font-weight="700" fill="#F1F5F9">Editors</text>
+  <text x="124" y="218" text-anchor="middle" font-size="14" fill="#A3AEBF">browser, FireCMS</text>
+
+  <rect x="24" y="460" width="200" height="96" rx="16" fill="#1B1F27" stroke="#3A4250" stroke-width="1.5"/>
+  <text x="124" y="500" text-anchor="middle" font-size="19" font-weight="700" fill="#F1F5F9">Shoppers</text>
+  <text x="124" y="528" text-anchor="middle" font-size="14" fill="#A3AEBF">browser, no sign-in</text>
+
+  <!-- Access gate -->
+  <rect x="300" y="160" width="130" height="76" rx="14" fill="#1B1F27" stroke="#F38020" stroke-width="2"/>
+  <text x="365" y="193" text-anchor="middle" font-size="16" font-weight="700" fill="#F1F5F9">Access</text>
+  <text x="365" y="216" text-anchor="middle" font-size="13" fill="#A3AEBF">sign-in, JWT</text>
+  <path d="M224 198 H 298" stroke="#7C8799" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M430 198 H 468" stroke="#7C8799" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- Admin Worker -->
+  <rect x="470" y="70" width="350" height="300" rx="18" fill="#1B1F27" stroke="#8B95A7" stroke-width="2"/>
+  <text x="492" y="102" font-size="17" font-weight="700" fill="#F1F5F9">Admin Worker</text>
+  <text x="820" y="62" text-anchor="end" font-size="13" fill="#7C8799" font-family="'JetBrains Mono', ui-monospace, monospace">wrangler.jsonc</text>
+  <rect x="490" y="118" width="310" height="52" rx="10" fill="#16263F"/>
+  <text x="506" y="140" font-size="15" font-weight="600" fill="#F1F5F9">FireCMS app</text>
+  <text x="506" y="160" font-size="13" fill="#A3AEBF">static assets</text>
+  <rect x="490" y="180" width="310" height="52" rx="10" fill="#16263F"/>
+  <text x="506" y="202" font-size="15" font-weight="600" fill="#F1F5F9" font-family="'JetBrains Mono', ui-monospace, monospace">/api/firecms</text>
+  <text x="506" y="222" font-size="13" fill="#A3AEBF">createFireCMSWorker(): data, files, roles</text>
+  <rect x="490" y="242" width="310" height="52" rx="10" fill="#232833"/>
+  <text x="506" y="264" font-size="15" font-weight="600" fill="#F1F5F9" font-family="'JetBrains Mono', ui-monospace, monospace">/api/shop</text>
+  <text x="506" y="284" font-size="13" fill="#A3AEBF">read-only, for the /shop/ preview</text>
+  <rect x="490" y="304" width="310" height="52" rx="10" fill="#232833"/>
+  <text x="506" y="326" font-size="15" font-weight="600" fill="#F1F5F9">Cron 03:00 UTC</text>
+  <text x="506" y="346" font-size="13" fill="#A3AEBF">restore the demo data</text>
+
+  <!-- Storefront Worker -->
+  <rect x="470" y="430" width="350" height="180" rx="18" fill="#1B1F27" stroke="#8B95A7" stroke-width="2"/>
+  <text x="492" y="462" font-size="17" font-weight="700" fill="#F1F5F9">Storefront Worker</text>
+  <text x="820" y="422" text-anchor="end" font-size="13" fill="#7C8799" font-family="'JetBrains Mono', ui-monospace, monospace">wrangler.storefront.jsonc</text>
+  <rect x="490" y="478" width="310" height="52" rx="10" fill="#15281C"/>
+  <text x="506" y="500" font-size="15" font-weight="600" fill="#F1F5F9">Shop page</text>
+  <text x="506" y="520" font-size="13" fill="#A3AEBF">static HTML, no build step</text>
+  <rect x="490" y="540" width="310" height="52" rx="10" fill="#15281C"/>
+  <text x="506" y="562" font-size="15" font-weight="600" fill="#F1F5F9" font-family="'JetBrains Mono', ui-monospace, monospace">/api/shop</text>
+  <text x="506" y="582" font-size="13" fill="#A3AEBF">published plants and images only</text>
+  <path d="M224 508 H 468" stroke="#7C8799" stroke-width="2" marker-end="url(#a)"/>
+  <text x="346" y="496" text-anchor="middle" font-size="13" fill="#7C8799">public</text>
+
+  <!-- Storage column -->
+  <rect x="900" y="70" width="250" height="110" rx="16" fill="#1B1F27" stroke="#F38020" stroke-width="2"/>
+  <text x="920" y="102" font-size="17" font-weight="700" fill="#F1F5F9">Durable Object</text>
+  <text x="920" y="126" font-size="13" fill="#A3AEBF" font-family="'JetBrains Mono', ui-monospace, monospace">FireCMSRealtime</text>
+  <text x="920" y="150" font-size="13" fill="#A3AEBF">one per table; pushes</text>
+  <text x="920" y="168" font-size="13" fill="#A3AEBF">changes to open admin tabs</text>
+
+  <rect x="900" y="220" width="250" height="210" rx="16" fill="#1B1F27" stroke="#F38020" stroke-width="2"/>
+  <text x="920" y="252" font-size="17" font-weight="700" fill="#F1F5F9">D1</text>
+  <text x="920" y="274" font-size="13" fill="#A3AEBF">SQLite, plain tables</text>
+  <g font-size="13" fill="#F1F5F9" font-family="'JetBrains Mono', ui-monospace, monospace">
+    <text x="920" y="306">categories</text>
+    <text x="920" y="328">plants</text>
+    <text x="938" y="350" fill="#A3AEBF">└ plant_variants</text>
+    <text x="920" y="372">orders</text>
+    <text x="938" y="394" fill="#A3AEBF">└ order_items</text>
+    <text x="920" y="416" fill="#A3AEBF">plants_fts (search)</text>
+  </g>
+
+  <rect x="900" y="470" width="250" height="110" rx="16" fill="#1B1F27" stroke="#F38020" stroke-width="2"/>
+  <text x="920" y="502" font-size="17" font-weight="700" fill="#F1F5F9">R2</text>
+  <text x="920" y="526" font-size="13" fill="#A3AEBF">plant images,</text>
+  <text x="920" y="546" font-size="13" fill="#A3AEBF">served by the Workers;</text>
+  <text x="920" y="566" font-size="13" fill="#A3AEBF">no public bucket</text>
+
+  <!-- Admin links -->
+  <path d="M820 150 C 860 150, 860 125, 898 125" fill="none" stroke="#F38020" stroke-width="2" marker-end="url(#ao)"/>
+  <path d="M820 220 C 860 220, 860 300, 898 300" fill="none" stroke="#F38020" stroke-width="2" marker-end="url(#ao)"/>
+  <path d="M820 280 C 865 280, 860 505, 898 505" fill="none" stroke="#F38020" stroke-width="2" marker-end="url(#ao)"/>
+
+  <!-- Storefront links (read-only) -->
+  <path d="M820 520 C 860 520, 860 380, 898 380" fill="none" stroke="#7C8799" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+  <path d="M820 565 C 860 565, 865 545, 898 545" fill="none" stroke="#7C8799" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+
+  <!-- Legend -->
+  <g font-size="13" fill="#A3AEBF">
+    <path d="M300 590 H 340" stroke="#F38020" stroke-width="2"/>
+    <text x="348" y="595">read and write</text>
+    <path d="M300 614 H 340" stroke="#7C8799" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="348" y="619">read-only</text>
+  </g>
+</svg>

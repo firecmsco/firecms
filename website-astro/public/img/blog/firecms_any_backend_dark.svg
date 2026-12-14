@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460" font-family="Rubik, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7C8799"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="460" rx="24" fill="#12151B"/>
+
+  <!-- FireCMS -->
+  <rect x="40" y="120" width="300" height="220" rx="18" fill="#1B1F27" stroke="#3B8BFF" stroke-width="2.5"/>
+  <text x="190" y="172" text-anchor="middle" font-size="26" font-weight="700" fill="#F1F5F9">FireCMS</text>
+  <text x="190" y="202" text-anchor="middle" font-size="16" fill="#CBD5E1">React admin panel</text>
+  <text x="190" y="246" text-anchor="middle" font-size="15" fill="#7C8799">collections · forms · tables</text>
+  <text x="190" y="272" text-anchor="middle" font-size="15" fill="#7C8799">search · references · files</text>
+  <text x="190" y="298" text-anchor="middle" font-size="15" fill="#7C8799">roles · realtime views</text>
+
+  <!-- arrows FireCMS -> interfaces -->
+  <path d="M340 230 C 380 230, 380 125, 418 125" fill="none" stroke="#7C8799" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M340 230 L 418 230" fill="none" stroke="#7C8799" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M340 230 C 380 230, 380 335, 418 335" fill="none" stroke="#7C8799" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- interfaces -->
+  <g>
+    <rect x="420" y="90" width="300" height="70" rx="35" fill="#16263F" stroke="#3B8BFF" stroke-width="1.5"/>
+    <text x="570" y="121" text-anchor="middle" font-size="18" font-weight="700" fill="#F1F5F9" font-family="'JetBrains Mono', ui-monospace, monospace">DataSourceDelegate</text>
+    <text x="570" y="144" text-anchor="middle" font-size="14" fill="#A3AEBF">read and write entities</text>
+
+    <rect x="420" y="195" width="300" height="70" rx="35" fill="#16263F" stroke="#3B8BFF" stroke-width="1.5"/>
+    <text x="570" y="226" text-anchor="middle" font-size="18" font-weight="700" fill="#F1F5F9" font-family="'JetBrains Mono', ui-monospace, monospace">StorageSource</text>
+    <text x="570" y="249" text-anchor="middle" font-size="14" fill="#A3AEBF">upload and serve files</text>
+
+    <rect x="420" y="300" width="300" height="70" rx="35" fill="#16263F" stroke="#3B8BFF" stroke-width="1.5"/>
+    <text x="570" y="331" text-anchor="middle" font-size="18" font-weight="700" fill="#F1F5F9" font-family="'JetBrains Mono', ui-monospace, monospace">AuthController</text>
+    <text x="570" y="354" text-anchor="middle" font-size="14" fill="#A3AEBF">who is signed in</text>
+  </g>
+  <text x="570" y="410" text-anchor="middle" font-size="14" fill="#7C8799">three interfaces, passed to &lt;FireCMS&gt;</text>
+
+  <!-- bus -->
+  <path d="M720 125 H 770 M720 230 H 770 M720 335 H 770 M770 115 V 345" fill="none" stroke="#7C8799" stroke-width="2"/>
+  <path d="M770 115 H 818" fill="none" stroke="#7C8799" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M770 230 H 818" fill="none" stroke="#7C8799" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M770 345 H 818" fill="none" stroke="#7C8799" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- backends -->
+  <rect x="820" y="70" width="340" height="90" rx="16" fill="#1B1F27" stroke="#3A4250" stroke-width="1.5"/>
+  <text x="845" y="106" font-size="20" font-weight="700" fill="#F1F5F9">Firebase</text>
+  <text x="845" y="136" font-size="15" fill="#A3AEBF">Firestore · Cloud Storage · Firebase Auth</text>
+
+  <rect x="820" y="185" width="340" height="90" rx="16" fill="#2E1E10" stroke="#F38020" stroke-width="2.5"/>
+  <text x="845" y="221" font-size="20" font-weight="700" fill="#F1F5F9">Cloudflare</text>
+  <text x="845" y="251" font-size="15" fill="#A3AEBF">D1 · R2 · Durable Objects · Access</text>
+
+  <rect x="820" y="300" width="340" height="90" rx="16" fill="#1B1F27" stroke="#3A4250" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="845" y="336" font-size="20" font-weight="700" fill="#F1F5F9">Your backend</text>
+  <text x="845" y="366" font-size="15" fill="#A3AEBF">any database · any storage · any auth</text>
+</svg>
