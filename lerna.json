@@ -14,6 +14,7 @@
     "packages/data_import_export",
     "packages/entity_history",
     "packages/firebase_firecms",
+    "packages/cloudflare",
     "packages/cli",
     "packages/agent_skills",
     "packages/mcp_server",
@@ -27,6 +28,7 @@
     "examples/example_cloud",
     "examples/example",
     "examples/example_graph",
+    "examples/example_cloudflare",
     "examples/example_astro",
     "examples/example_next",
     "examples/example_pro"

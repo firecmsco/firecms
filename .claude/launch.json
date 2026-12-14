@@ -151,6 +151,21 @@
         "--strictPort"
       ],
       "port": 5214
+    },
+    {
+      "name": "example-cloudflare",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "examples/example_cloudflare",
+        "--",
+        "--port",
+        "5184",
+        "--strictPort"
+      ],
+      "port": 5184
     }
   ]
 }
