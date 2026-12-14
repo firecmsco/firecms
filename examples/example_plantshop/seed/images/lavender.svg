@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480">
+  <rect width="480" height="480" rx="36" fill="#EFEAF4"/>
+  <ellipse cx="240" cy="446" rx="110" ry="12" fill="#000" opacity=".08"/>
+
+  <g stroke="#6E8A5A" stroke-width="4">
+    <path d="M220 320 Q192 230 180 150" fill="none"/><path d="M228 320 Q211.2 230 204 175" fill="none"/><path d="M236 320 Q230.4 230 228 150" fill="none"/><path d="M244 320 Q249.6 230 252 175" fill="none"/><path d="M252 320 Q268.8 230 276 150" fill="none"/><path d="M260 320 Q288 230 300 175" fill="none"/>
+  </g>
+  <g fill="#8A6CC0">
+    <ellipse cx="180" cy="150" rx="9" ry="7"/><ellipse cx="180" cy="163" rx="9" ry="7"/><ellipse cx="180" cy="176" rx="9" ry="7"/><ellipse cx="180" cy="189" rx="9" ry="7"/><ellipse cx="180" cy="202" rx="9" ry="7"/><ellipse cx="204" cy="175" rx="9" ry="7"/><ellipse cx="204" cy="188" rx="9" ry="7"/><ellipse cx="204" cy="201" rx="9" ry="7"/><ellipse cx="204" cy="214" rx="9" ry="7"/><ellipse cx="204" cy="227" rx="9" ry="7"/><ellipse cx="228" cy="150" rx="9" ry="7"/><ellipse cx="228" cy="163" rx="9" ry="7"/><ellipse cx="228" cy="176" rx="9" ry="7"/><ellipse cx="228" cy="189" rx="9" ry="7"/><ellipse cx="228" cy="202" rx="9" ry="7"/><ellipse cx="252" cy="175" rx="9" ry="7"/><ellipse cx="252" cy="188" rx="9" ry="7"/><ellipse cx="252" cy="201" rx="9" ry="7"/><ellipse cx="252" cy="214" rx="9" ry="7"/><ellipse cx="252" cy="227" rx="9" ry="7"/><ellipse cx="276" cy="150" rx="9" ry="7"/><ellipse cx="276" cy="163" rx="9" ry="7"/><ellipse cx="276" cy="176" rx="9" ry="7"/><ellipse cx="276" cy="189" rx="9" ry="7"/><ellipse cx="276" cy="202" rx="9" ry="7"/><ellipse cx="300" cy="175" rx="9" ry="7"/><ellipse cx="300" cy="188" rx="9" ry="7"/><ellipse cx="300" cy="201" rx="9" ry="7"/><ellipse cx="300" cy="214" rx="9" ry="7"/><ellipse cx="300" cy="227" rx="9" ry="7"/>
+  </g>
+  <path d="M170 330 L310 330 L292 430 Q290 440 280 440 L200 440 Q190 440 188 430 Z" fill="#C8643B"/>
+  <rect x="158" y="312" width="164" height="30" rx="8" fill="#A94F2C"/>
+</svg>

@@ -1,0 +1,28 @@
+{
+  "extends": "../../packages/firecms_core/tsconfig.json",
+  "compilerOptions": {
+    "target": "ESNEXT",
+    "useDefineForClassFields": true,
+    "lib": ["DOM", "DOM.Iterable", "ESNext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "esModuleInterop": false,
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "module": "ESNEXT",
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "baseUrl": ".",
+    "paths": {
+      "@firecms/cloudflare": ["../../packages/cloudflare/src/index.ts"],
+      "@firecms/core": ["../../packages/firecms_core/src/index.ts"],
+      "@firecms/ui": ["../../packages/ui/src/index.ts"],
+      "@firecms/formex": ["../../packages/formex/src/index.ts"]
+    }
+  },
+  "include": ["./src"]
+}

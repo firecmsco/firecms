@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480">
+  <rect width="480" height="480" rx="36" fill="#EEF1EA"/>
+  <ellipse cx="240" cy="446" rx="110" ry="12" fill="#000" opacity=".08"/>
+
+  <path d="M240 320 Q236 270 220 230 M240 320 Q246 260 270 220 M232 270 Q210 250 196 250" stroke="#7A5A3C" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <ellipse cx="220" cy="222" rx="15" ry="10" transform="rotate(0 220 222)" fill="#4F8F5A"/><ellipse cx="204" cy="236" rx="15" ry="10" transform="rotate(40 204 236)" fill="#4F8F5A"/><ellipse cx="232" cy="210" rx="15" ry="10" transform="rotate(80 232 210)" fill="#4F8F5A"/><ellipse cx="270" cy="210" rx="15" ry="10" transform="rotate(120 270 210)" fill="#4F8F5A"/><ellipse cx="284" cy="222" rx="15" ry="10" transform="rotate(160 284 222)" fill="#4F8F5A"/><ellipse cx="258" cy="200" rx="15" ry="10" transform="rotate(200 258 200)" fill="#4F8F5A"/><ellipse cx="192" cy="244" rx="15" ry="10" transform="rotate(240 192 244)" fill="#4F8F5A"/><ellipse cx="186" cy="256" rx="15" ry="10" transform="rotate(280 186 256)" fill="#4F8F5A"/>
+  
+  <path d="M170 330 L310 330 L292 430 Q290 440 280 440 L200 440 Q190 440 188 430 Z" fill="#C8643B"/>
+  <rect x="158" y="312" width="164" height="30" rx="8" fill="#A94F2C"/>
+</svg>

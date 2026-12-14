@@ -1,0 +1,45 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "firecms-plantshop",
+  // One Worker: the FireCMS API under /api/firecms, the public shop API under
+  // /api/shop, and static assets for everything else (the CMS at /, the storefront
+  // at /shop/).
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "firecms-plantshop",
+      // From `wrangler d1 create firecms-plantshop`. Local dev ignores it.
+      "database_id": "42a8d7bb-779d-43a0-bb41-794656a3fa56",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      // Before deploying: `wrangler r2 bucket create firecms-plantshop-files`
+      "bucket_name": "firecms-plantshop-files"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "FIRECMS_REALTIME", "class_name": "FireCMSRealtime" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["FireCMSRealtime"] }
+  ],
+  // Nightly demo reset at 03:00 UTC (worker/reset.ts).
+  "triggers": {
+    "crons": ["0 3 * * *"]
+  }
+  // Cloudflare Access, for the deployed Worker. Set as vars or secrets:
+  //   CF_ACCESS_TEAM_DOMAIN = "<team>.cloudflareaccess.com"
+  //   CF_ACCESS_AUD = "<application AUD tag>"
+  //   ADMIN_EMAILS = "you@example.com,colleague@example.com"   (everyone else is a demo user)
+}

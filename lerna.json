@@ -29,6 +29,7 @@
     "examples/example",
     "examples/example_graph",
     "examples/example_cloudflare",
+    "examples/example_plantshop",
     "examples/example_astro",
     "examples/example_next",
     "examples/example_pro"
