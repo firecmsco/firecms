@@ -29,7 +29,7 @@ Puedes crear tus colecciones **en la interfaz de usuario (UI) o usando código**
 las colecciones definidas en la interfaz de usuario tendrán prioridad. Por ejemplo, podrías tener una propiedad `enum` con 2 valores definidos
 en el código y un valor adicional definido en la interfaz de usuario. Cuando se combinan, el `enum` resultante tendrá 3 valores.
 
-:::important
+:::note
 Puedes tener la misma colección definida de ambas formas. En ese caso, la colección definida en la interfaz de usuario
 tendrá prioridad.
 
@@ -42,7 +42,7 @@ definir una propiedad de `string enum` y los valores se combinarán a partir de 
 :::note
 FireCMS proporciona alrededor de 20 campos diferentes (como campos de texto, selectores y campos complejos como de referencia o
 campos de matrices ordenables). Si tu caso de uso no está cubierto por uno de los campos proporcionados, puedes crear tu
-propio [campo personalizado](../properties/custom_fields.mdx).
+propio [campo personalizado](/es/docs/properties/custom_fields).
 :::
 
 :::tip

@@ -3,13 +3,13 @@ import { doc, getFirestore, onSnapshot, setDoc } from "firebase/firestore";
 import { ReCaptchaEnterpriseProvider, ReCaptchaV3Provider } from "firebase/app-check";
 
 import { FirebaseApp } from "firebase/app";
-import { ProjectSubscriptionData, ProjectSubscriptionPlan } from "../types";
-import { UploadFileProps } from "@firecms/core";
+import { ProjectSubscriptionData, ProjectSubscriptionPlan } from "../types/index.js";
+import { resolveLocale, UploadFileProps } from "@firecms/core";
 import { FirebaseStorage, getDownloadURL, getStorage, ref, StorageReference, uploadBytes } from "firebase/storage";
-import { darkenColor, hexToRgbaWithOpacity } from "../utils";
+import { darkenColor, hexColorOr, hexToRgbaWithOpacity } from "../utils/index.js";
 import { AppCheckOptions } from "@firecms/firebase";
-import { ProjectsApi } from "../api/projects";
-import { useRetryStalledFirebaseConfig } from "./useRetryStalledFirebaseConfig";
+import { ProjectsApi } from "../api/projects.js";
+import { useRetryStalledFirebaseConfig } from "./useRetryStalledFirebaseConfig.js";
 
 const DEFAULT_PRIMARY_COLOR = "#0070F4";
 
@@ -109,13 +109,13 @@ export function useBuildProjectConfig({
         // Check for legacy CSS property
         const legacyPrimary = getComputedStyle(document.documentElement)
             .getPropertyValue('--fcms-primary')?.trim();
-        return legacyPrimary || DEFAULT_PRIMARY_COLOR;
+        return hexColorOr(legacyPrimary, DEFAULT_PRIMARY_COLOR);
     });
     const [secondaryColor, setSecondaryColor] = useState<string | undefined>(() => {
         // Check for legacy CSS property
         const legacySecondary = getComputedStyle(document.documentElement)
             .getPropertyValue('--fcms-secondary')?.trim();
-        return legacySecondary || DEFAULT_SECONDARY_COLOR;
+        return hexColorOr(legacySecondary, DEFAULT_SECONDARY_COLOR);
     });
 
     const projectPath = `projects/${projectId}`;
@@ -194,23 +194,14 @@ export function useBuildProjectConfig({
 
     // update css variables when colors change in :root
     useEffect(() => {
-        if (primaryColor) {
-            document.documentElement.style.setProperty("--color-primary", primaryColor);
-            document.documentElement.style.setProperty("--color-primary-dark", darkenColor(primaryColor, 10));
-            document.documentElement.style.setProperty("--fcms-primary", primaryColor);
-        } else {
-            document.documentElement.style.setProperty("--color-primary", DEFAULT_PRIMARY_COLOR);
-            document.documentElement.style.setProperty("--color-primary-dark", darkenColor(DEFAULT_PRIMARY_COLOR, 10));
-            document.documentElement.style.setProperty("--fcms-primary", DEFAULT_PRIMARY_COLOR);
-        }
-        if (secondaryColor) {
-            document.documentElement.style.setProperty("--color-secondary", secondaryColor);
-            document.documentElement.style.setProperty("--fcms-secondary", secondaryColor);
-        } else {
-            document.documentElement.style.setProperty("--color-secondary", DEFAULT_SECONDARY_COLOR);
-            document.documentElement.style.setProperty("--fcms-secondary", DEFAULT_SECONDARY_COLOR);
-        }
-
+        // darkenColor throws on anything but hex: a missing or unreadable color is the default.
+        const primary = hexColorOr(primaryColor, DEFAULT_PRIMARY_COLOR);
+        const secondary = hexColorOr(secondaryColor, DEFAULT_SECONDARY_COLOR);
+        document.documentElement.style.setProperty("--color-primary", primary);
+        document.documentElement.style.setProperty("--color-primary-dark", darkenColor(primary, 10));
+        document.documentElement.style.setProperty("--fcms-primary", primary);
+        document.documentElement.style.setProperty("--color-secondary", secondary);
+        document.documentElement.style.setProperty("--fcms-secondary", secondary);
     }, [primaryColor, secondaryColor]);
 
     const uploadLogo = useCallback(async (file: File): Promise<void> => {
@@ -315,14 +306,16 @@ export function useBuildProjectConfig({
                             setTrialValidUntil(trialTimestamp.toDate());
                         }
 
-                        setPrimaryColor(snapshot.get("primary_color") ?? DEFAULT_PRIMARY_COLOR);
-                        setSecondaryColor(snapshot.get("secondary_color") ?? DEFAULT_SECONDARY_COLOR);
+                        setPrimaryColor(hexColorOr(snapshot.get("primary_color"), DEFAULT_PRIMARY_COLOR));
+                        setSecondaryColor(hexColorOr(snapshot.get("secondary_color"), DEFAULT_SECONDARY_COLOR));
 
                         const currentCustomizationRevision = snapshot.get("current_app_config_revision");
                         setCustomizationRevision(currentCustomizationRevision);
                         setCreationType(snapshot.get("creation_type"));
                         setBlocked(snapshot.get("blocked"));
-                        setDefaultLocale(snapshot.get("default_locale"));
+                        // A FireCMS locale key ("es", "ptBR"); "en_US" or "pt-BR" read as
+                        // their key, anything unreadable as unset (the app's own locale).
+                        setDefaultLocale(resolveLocale(snapshot.get("default_locale")));
 
                         const updatedSerializedAppCheck = snapshot.get("app_check");
                         if (updatedSerializedAppCheck) {

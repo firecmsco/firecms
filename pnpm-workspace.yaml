@@ -2,3 +2,12 @@ packages:
   - "packages/*"
   - "examples/*"
   - "discord-bot"
+
+# Moved here from `.npmrc` (2026-11-22) as part of pnpm 10 -> 11.
+# pnpm 11 does NOT read kebab-case settings from .npmrc, so
+# `shamefully-hoist=true` there became a no-op the moment the version
+# changed -- silently switching this monorepo to the isolated node_modules
+# layout and changing module resolution everywhere. camelCase here is the
+# only form pnpm 11 honours.
+# Verify with: pnpm config get shamefullyHoist   (must print `true`)
+shamefullyHoist: true

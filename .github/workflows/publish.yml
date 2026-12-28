@@ -23,6 +23,13 @@ on:
           - beta
           - alpha
 
+# pnpm for CI. package.json no longer pins `packageManager` (unpinned in 4a533eee2 so
+# local machines use the pnpm on PATH), and pnpm/action-setup needs a version from
+# somewhere. Stays on 10 until the repo is ready for 11, which ignores `pnpm.overrides`
+# in package.json and rejects the URL-resolved xlsx in the lockfile (blockExoticSubdeps).
+env:
+  PNPM_VERSION: "10.12.1"
+
 jobs:
   # Nothing is published unless every template `firecms init` hands out scaffolds,
   # installs (pnpm 11, against the packages in this commit), builds, type-checks and
@@ -45,6 +52,8 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
+        with:
+          version: ${{ env.PNPM_VERSION }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -92,6 +101,8 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
+        with:
+          version: ${{ env.PNPM_VERSION }}
 
       - name: Install dependencies
         run: |

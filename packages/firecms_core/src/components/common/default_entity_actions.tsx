@@ -3,10 +3,10 @@
 // should override the action name by creating their own EntityAction objects or
 // by using the entityActions prop with custom names for their locale.
 import { DeleteIcon, EditIcon, FileCopyIcon } from "@firecms/ui";
-import { EntityAction } from "../../types";
-import { DeleteEntityDialog } from "../DeleteEntityDialog";
-import { addRecentId } from "../EntityCollectionView/utils";
-import { navigateToEntity, resolveDefaultSelectedView } from "../../util";
+import { EntityAction } from "../../types/index.js";
+import { DeleteEntityDialog } from "../DeleteEntityDialog.js";
+import { addRecentId } from "../EntityCollectionView/utils.js";
+import { navigateToEntity, resolveDefaultSelectedView } from "../../util/index.js";
 
 export const editEntityAction: EntityAction = {
     icon: <EditIcon size={"small"}/>,
@@ -38,7 +38,8 @@ export const editEntityAction: EntityAction = {
         });
 
         if (collection) {
-            addRecentId(collection.id, entity.id);
+            // the same key the collection view's "find by id" reads them with
+            addRecentId(fullIdPath ?? fullPath ?? collection.id, entity.id);
         }
 
         const path = collection?.collectionGroup ? entity.path : (fullPath ?? collection?.path ?? entity.path);

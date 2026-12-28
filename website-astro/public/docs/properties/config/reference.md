@@ -1,6 +1,7 @@
 # Reference
 
 ```tsx
+import { buildProperty } from "@firecms/core";
 
 const productsReferenceProperty = buildProperty({
     name: "Product",
@@ -48,6 +49,8 @@ You can set the default value by defining an EntityReference:
 
 ```tsx
 
+import { buildProperty, EntityReference } from "@firecms/core";
+
 const productsReferenceProperty = buildProperty({
     name: "Product",
     dataType: "reference",
@@ -60,11 +63,11 @@ const productsReferenceProperty = buildProperty({
 
 The widget that gets created is
 
-- [`ReferenceFieldBinding`](https://firecms.co/docs/https://firecms.co/docs/api/functions/ReferenceFieldBinding) Field
+- [`ReferenceFieldBinding`](https://firecms.co/docs/api/functions/ReferenceFieldBinding) Field
   that opens a
   reference selection dialog
 
 Links:
 
-- [API](https://firecms.co/docs/https://firecms.co/docs/api/interfaces/ReferenceProperty)
+- [API](https://firecms.co/docs/api/interfaces/ReferenceProperty)
 

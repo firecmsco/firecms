@@ -1,5 +1,6 @@
 import { Schema, NodeSpec, MarkSpec } from "prosemirror-model";
 import { tableNodes } from "prosemirror-tables";
+import { sanitizeUrl } from "../preview/util.js";
 
 const marks: { [key: string]: MarkSpec } = {
     link: {
@@ -23,7 +24,9 @@ const marks: { [key: string]: MarkSpec } = {
             },
         ],
         toDOM(node) {
-            let { href, title, target } = node.attrs;
+            const { title, target } = node.attrs;
+            // Pasted HTML can carry a javascript: link into the document.
+            const href = sanitizeUrl(node.attrs.href);
             return ["a", { href, title, target, class: "text-surface-700 dark:text-surface-accent-200 underline underline-offset-[3px] hover:text-primary transition-colors cursor-pointer" }, 0];
         },
     },

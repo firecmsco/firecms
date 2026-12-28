@@ -4,7 +4,7 @@
 Get a fully fledged CMS with an e-commerce/blog template ready to be adapted to your logic
 :::
 
-![next_js_frontend.png](/img/next_js_frontend.png)
+![next_js_frontend.png](https://firecms.co/img/next_js_frontend.png)
 
 You can check a **demo** of this template:
 - [**Admin panel**](https://next.firecms.co/cms)
@@ -85,6 +85,8 @@ yarn add firebase@^10 @firecms/core@^3.0.0-beta @firecms/firebase@^3.0.0-beta re
 Now let's import the tailwind config of FireCMS. Add the **FireCMS preset** `tailwind.config.js`, as well as the content paths to FireCMS source code, so the right tailwind classes are picked.
 
 ```js
+import fireCMSConfig from "@firecms/ui/tailwind.config.js";
+import type { Config } from "tailwindcss";
 
 const config: Config = {
   presets: [fireCMSConfig],
@@ -117,12 +119,14 @@ FireCMS uses **react-router**, so we need to configure Next.js to delegate all t
 In our `app` folder, we create a folder called `cms` and inside it another one called `[[...path]]`. This will match any route starting with `/cms`.
 
 Then create the file `cms/[[...path]]/page.tsx` with the following content:
-:::important
+:::caution
 If you are not running FireCMS in the root path of your app, you need to set the `basePath` prop to the path where you are running it. In this case, we are running it in `/cms`.
 :::
 
 ```tsx
 "use client";
+import { FireCMSApp } from "@/cms/FireCMSApp";
+import { FireCMSRouter } from "@firecms/core";
 
 export default function CMS() {
     return <FireCMSRouter basePath={"/cms"}>
@@ -433,6 +437,7 @@ and navigate to `http://localhost:3000/cms` to see your **FireCMS** app running.
 You get a `StaticImageData` instead of the image URL (as in **vite**).
 You can use it in FireCMS components that expect a URL like, using the `src` property:
 ```tsx
+import logo from "./logo.png";
 
 <FirebaseLoginView
     logo={logo.src}/>

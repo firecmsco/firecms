@@ -6,21 +6,21 @@ import equal from "react-fast-compare"
 import { FixedSizeList as List } from "react-window";
 import useMeasure from "react-use-measure";
 
-import { CircularProgressCenter } from "../CircularProgressCenter";
+import { CircularProgressCenter } from "../CircularProgressCenter.js";
 import {
     OnVirtualTableColumnResizeParams,
     VirtualTableColumn,
     VirtualTableFilterValues,
     VirtualTableProps,
     VirtualTableWhereFilterOp
-} from "./VirtualTableProps";
+} from "./VirtualTableProps.js";
 
-import { VirtualTableContextProps } from "./types";
-import { VirtualTableHeaderRow } from "./VirtualTableHeaderRow";
-import { VirtualTableRow } from "./VirtualTableRow";
-import { VirtualTableCell } from "./VirtualTableCell";
+import { VirtualTableContextProps } from "./types.js";
+import { VirtualTableHeaderRow } from "./VirtualTableHeaderRow.js";
+import { VirtualTableRow } from "./VirtualTableRow.js";
+import { VirtualTableCell } from "./VirtualTableCell.js";
 import { AssignmentIcon, CenteredView, cls, Typography } from "@firecms/ui";
-import { useDebounceCallback } from "../common/useDebouncedCallback";
+import { useDebounceCallback } from "../common/useDebouncedCallback.js";
 import {
     closestCenter,
     DndContext,
@@ -30,7 +30,8 @@ import {
     useSensor,
     useSensors
 } from "@dnd-kit/core";
-import { arrayMove, horizontalListSortingStrategy, SortableContext, useSortable } from "@dnd-kit/sortable";
+import { arrayMove, horizontalListSortingStrategy, SortableContext } from "@dnd-kit/sortable";
+import { columnClipVar, columnShiftVar, columnTransitionVar, columnWidth } from "./columnVars.js";
 
 const VirtualListContext = createContext<VirtualTableContextProps<any>>({} as any);
 VirtualListContext.displayName = "VirtualListContext";
@@ -66,7 +67,20 @@ const innerElementType = forwardRef<HTMLDivElement, InnerElementProps>(({
                                     minHeight: "100%",
                                     position: "relative"
                                 }}>
-                                <VirtualTableHeaderRow {...virtualTableProps} />
+                                <VirtualTableHeaderRow
+                                    columns={virtualTableProps.columns}
+                                    currentSort={virtualTableProps.currentSort}
+                                    sortByProperty={virtualTableProps.sortByProperty}
+                                    onColumnSort={virtualTableProps.onColumnSort}
+                                    onFilterUpdate={virtualTableProps.onFilterUpdate}
+                                    filter={virtualTableProps.filter}
+                                    onColumnResizeEnd={virtualTableProps.onColumnResizeEnd}
+                                    createFilterField={virtualTableProps.createFilterField}
+                                    AddColumnComponent={virtualTableProps.AddColumnComponent}
+                                    columnsReorderable={Boolean(virtualTableProps.onColumnsOrderChange)}
+                                    draggingColumnId={virtualTableProps.draggingColumnId}
+                                    headerIconSize={virtualTableProps.headerIconSize}
+                                    rootRef={virtualTableProps.rootRef} />
                                 {!customView && children}
                             </div>
 
@@ -132,7 +146,16 @@ export const VirtualTable = React.memo<VirtualTableProps<any>>(
         const sortByProperty: string | undefined = sortBy ? sortBy[0] : undefined;
         const currentSort: "asc" | "desc" | undefined = sortBy ? sortBy[1] : undefined;
 
-        const [columns, setColumns] = useState(columnsProp);
+        // Held by value: a caller that rebuilds equal column objects on each
+        // render must not hand every row a new `columns` array, which is one
+        // of the things a row is drawn from (see `areRowRendererPropsEqual`).
+        const columnsPropRef = useRef(columnsProp);
+        if (columnsPropRef.current !== columnsProp && !equal(columnsPropRef.current, columnsProp)) {
+            columnsPropRef.current = columnsProp;
+        }
+        const stableColumnsProp = columnsPropRef.current;
+
+        const [columns, setColumns] = useState(stableColumnsProp);
 
         const tableRef = useRef<HTMLDivElement>(null);
         const lastEndReachedDataLength = useRef<number | undefined>(undefined);
@@ -186,46 +209,32 @@ export const VirtualTable = React.memo<VirtualTableProps<any>>(
         }, [tableRef, initialScroll]);
 
         useEffect(() => {
-            setColumns(columnsProp);
-        }, [columnsProp]);
+            setColumns(stableColumnsProp);
+        }, [stableColumnsProp]);
 
-        const [_, setForceUpdate] = useState(false);
-        useEffect(() => {
-            // Create a ResizeObserver to detect size changes more aggressively
-            if (tableRef.current) {
-                const resizeObserver = new ResizeObserver(() => {
-                    // Force a re-render when size changes
-                    setForceUpdate(prev => !prev);
-                });
+        // No ResizeObserver of its own: `useMeasure` below already observes the
+        // table and re-renders it when its size really changes. The one that
+        // stood here flipped a state flag on every notification, so each one
+        // re-rendered the whole table even when nothing had changed size.
 
-                resizeObserver.observe(tableRef.current);
-
-                return () => {
-                    if (tableRef.current) {
-                        resizeObserver.unobserve(tableRef.current);
-                    }
-                    resizeObserver.disconnect();
-                };
-            }
-            return () => {
-            }
-        }, [tableRef]);
-
+        // Width and height only. `scroll: true` listened to every scroll on
+        // the page to keep the box's position current, which the table never
+        // reads: a page scrolling around a table re-rendered all of it on
+        // every frame, and its own scroll read its box on every event.
         const [measureRef, bounds] = useMeasure({
             debounce: 0,
             polyfill: ResizeObserver,
-            scroll: true,
             // This is important for handling zooming in react-flow
             offsetSize: true
         });
 
-        const onColumnResizeInternal = useCallback((params: OnVirtualTableColumnResizeParams) => {
-            setColumns(prevColumns =>
-                prevColumns.map((column) =>
-                    column.key === params.column.key ? params.column : column
-                )
-            );
-        }, []);
+        // Where the header writes the column custom properties the body reads
+        // during a resize or a column drag (see `columnVars`).
+        const rootRef = useRef<HTMLDivElement | null>(null);
+        const setRootRef = useCallback((element: HTMLDivElement | null) => {
+            rootRef.current = element;
+            measureRef(element);
+        }, [measureRef]);
 
         const onColumnResizeEndInternal = useCallback((params: OnVirtualTableColumnResizeParams) => {
             setColumns(columns.map((column) => column.key === params.column.key ? params.column : column));
@@ -366,8 +375,8 @@ export const VirtualTable = React.memo<VirtualTableProps<any>>(
             currentSort,
             onRowClick,
             customView,
-            onColumnResize: onColumnResizeInternal,
             onColumnResizeEnd: onColumnResizeEndInternal,
+            rootRef,
             filter: filterRef.current,
             onColumnSort,
             onFilterUpdate: onFilterUpdateInternal,
@@ -383,7 +392,7 @@ export const VirtualTable = React.memo<VirtualTableProps<any>>(
             } : undefined,
             draggingColumnId,
             headerIconSize,
-        }), [data, rowHeight, cellRenderer, columns, currentSort, onRowClick, customView, onColumnResizeInternal, onColumnResizeEndInternal, filterInput, onColumnSort, onFilterUpdateInternal, sortByProperty, hoverRow, createFilterField, rowClassName, endAdornment, AddColumnComponent, onColumnsOrderChange, draggingColumnId, headerIconSize]);
+        }), [data, rowHeight, cellRenderer, columns, currentSort, onRowClick, customView, onColumnResizeEndInternal, filterInput, onColumnSort, onFilterUpdateInternal, sortByProperty, hoverRow, createFilterField, rowClassName, endAdornment, AddColumnComponent, onColumnsOrderChange, draggingColumnId, headerIconSize]);
 
         // Get sortable column keys (excluding frozen columns)
         const sortableColumnKeys = columns
@@ -392,7 +401,7 @@ export const VirtualTable = React.memo<VirtualTableProps<any>>(
 
         const tableContent = (
             <div
-                ref={measureRef}
+                ref={setRootRef}
                 style={style}
                 className={cls(
                     "h-full w-full",
@@ -409,7 +418,6 @@ export const VirtualTable = React.memo<VirtualTableProps<any>>(
                         height={bounds.height}
                         itemCount={(data?.length ?? 0) + (endAdornment ? 1 : 0)}
                         onScroll={draggingColumnId ? undefined : onScroll}
-                        includeAddColumn={Boolean(AddColumnComponent)}
                         itemSize={rowHeight} />
 
                 </VirtualListContext.Provider>
@@ -440,60 +448,123 @@ export const VirtualTable = React.memo<VirtualTableProps<any>>(
     },
     equal
 );
-// Wrapper that applies sortable transforms to cells
-const SortableCellWrapper = ({
-    columnKey,
-    width,
-    isDragging,
-    isDraggable,
-    frozen,
-    children
-}: {
-    columnKey: string;
-    width: number;
-    isDragging: boolean;
-    isDraggable: boolean;
-    frozen?: boolean;
-    children: React.ReactNode;
-}) => {
-    const {
-        attributes,
-        listeners,
-        setNodeRef,
-        transform,
-        transition,
-    } = useSortable({
-        id: columnKey,
-        disabled: !isDraggable || frozen
-    });
-
-    // Remove tabIndex from attributes to avoid capturing focus before cell content
-    const { tabIndex: _tabIndex, ...attrsWithoutTabIndex } = attributes;
-
-    const style = {
-        // Only use translate, ignore any scale transforms
-        transform: transform ? `translateX(${transform.x}px)` : undefined,
-        // Don't transition the dragged item - only other items should animate
-        transition: isDragging ? undefined : transition,
-        minWidth: width,
-        maxWidth: width,
-        width: width,
-    };
-
-    return (
-        <div
-            ref={setNodeRef}
-            style={style}
-            className={cls(
-                "flex-shrink-0",
-                frozen && "sticky left-0 z-10 bg-white dark:bg-surface-950"
-            )}
-            {...attrsWithoutTabIndex}
-        >
-            {children}
-        </div>
-    );
+type VirtualTableRowRendererProps = {
+    rowData: any;
+    index: number;
+    style: React.CSSProperties;
+    onRowClick?: VirtualTableContextProps<any>["onRowClick"];
+    columns: VirtualTableColumn[];
+    hoverRow: boolean;
+    rowClassName?: (rowData: any) => string | undefined;
+    rowHeight: number;
+    cellRenderer: VirtualTableContextProps<any>["cellRenderer"];
+    dragActive: boolean;
+    includeAddColumn: boolean;
 };
+
+/**
+ * One row and its cells, drawn again only when something it is drawn from
+ * changed.
+ *
+ * Every input is a prop and every prop is compared, so nothing a row shows can
+ * go stale behind its memo. The comparisons are by reference except for the
+ * row's data, compared by value: new data often arrives as new, equal objects.
+ *
+ * This replaced a deep compare of the row's `children` — every cell element,
+ * each carrying the full `columns` array — which ran for every row on screen
+ * on every scroll frame.
+ */
+const VirtualTableRowRenderer = React.memo(function VirtualTableRowRenderer({
+    rowData,
+    index,
+    style,
+    onRowClick,
+    columns,
+    hoverRow,
+    rowClassName,
+    rowHeight,
+    cellRenderer,
+    dragActive,
+    includeAddColumn
+}: VirtualTableRowRendererProps) {
+    return (
+        <VirtualTableRow
+            rowData={rowData}
+            rowIndex={index}
+            onRowClick={onRowClick}
+            columns={columns}
+            hoverRow={hoverRow}
+            rowClassName={rowClassName}
+            style={{
+                ...style,
+                top: `calc(${style.top}px + 48px)`
+            }}
+            rowHeight={rowHeight}>
+
+            {columns.map((column: VirtualTableColumn, columnIndex: number) => {
+                const cellData = rowData && rowData[column.key];
+                const width = columnWidth(columnIndex, column.width);
+                // While a column is dragged, each cell moves with its header,
+                // through the offset the header writes on the table root.
+                const followsDrag = dragActive && !column.frozen;
+
+                return (
+                    <div
+                        key={`cell_wrapper_${column.key}`}
+                        data-vt-col={column.key}
+                        className={cls(
+                            "flex-shrink-0",
+                            column.frozen && "sticky left-0 z-10 bg-white dark:bg-surface-950"
+                        )}
+                        style={{
+                            minWidth: width,
+                            maxWidth: width,
+                            width,
+                            overflow: `var(${columnClipVar(columnIndex)}, visible)`,
+                            transform: followsDrag ? `translateX(var(${columnShiftVar(columnIndex)}, 0px))` : undefined,
+                            transition: followsDrag ? `var(${columnTransitionVar(columnIndex)}, none)` : undefined
+                        }}
+                    >
+                        <VirtualTableCell
+                            dataKey={column.key}
+                            cellRenderer={cellRenderer}
+                            column={column}
+                            columns={columns}
+                            rowData={rowData}
+                            cellData={cellData}
+                            rowIndex={index}
+                            columnIndex={columnIndex} />
+                    </div>
+                );
+            })}
+
+            {includeAddColumn && <div className={"w-20"} />}
+
+        </VirtualTableRow>
+    );
+}, areRowRendererPropsEqual);
+
+function areRowRendererPropsEqual(a: VirtualTableRowRendererProps, b: VirtualTableRowRendererProps): boolean {
+    return a.index === b.index &&
+        a.columns === b.columns &&
+        a.cellRenderer === b.cellRenderer &&
+        a.onRowClick === b.onRowClick &&
+        a.rowClassName === b.rowClassName &&
+        a.hoverRow === b.hoverRow &&
+        a.rowHeight === b.rowHeight &&
+        a.dragActive === b.dragActive &&
+        a.includeAddColumn === b.includeAddColumn &&
+        shallowEqualStyle(a.style, b.style) &&
+        equal(a.rowData, b.rowData);
+}
+
+/** react-window hands each index the same style object until the item size changes. */
+function shallowEqualStyle(a: React.CSSProperties, b: React.CSSProperties): boolean {
+    if (a === b) return true;
+    const aKeys = Object.keys(a) as (keyof React.CSSProperties)[];
+    if (aKeys.length !== Object.keys(b).length) return false;
+    return aKeys.every((key) => a[key] === b[key]);
+}
 
 function MemoizedList({
     outerRef,
@@ -501,8 +572,7 @@ function MemoizedList({
     height,
     itemCount,
     onScroll,
-    itemSize,
-    includeAddColumn
+    itemSize
 }: {
     outerRef: RefObject<HTMLDivElement | null>;
     width: number;
@@ -514,7 +584,6 @@ function MemoizedList({
         scrollUpdateWasRequested: boolean;
     }) => void;
     itemSize: number;
-    includeAddColumn?: boolean;
 }) {
 
     const Row = useCallback(({
@@ -532,7 +601,7 @@ function MemoizedList({
                 rowClassName,
                 endAdornment,
                 draggingColumnId,
-                onColumnsOrderChange
+                AddColumnComponent
             }) => {
 
                 if (endAdornment && index === (data ?? []).length) {
@@ -547,53 +616,21 @@ function MemoizedList({
                     </div>;
                 }
 
-                const rowData = data && data[index];
-                return (
-                    <VirtualTableRow
-                        key={`row_${index}`}
-                        rowData={rowData}
-                        rowIndex={index}
-                        onRowClick={onRowClick}
-                        columns={columns}
-                        hoverRow={hoverRow}
-                        rowClassName={rowClassName}
-                        style={{
-                            ...style,
-                            top: `calc(${style.top}px + 48px)`
-                        }}
-                        rowHeight={rowHeight}>
-
-                        {columns.map((column: VirtualTableColumn, columnIndex: number) => {
-                            const cellData = rowData && rowData[column.key];
-                            const isDragging = draggingColumnId === column.key;
-                            const isDraggable = !column.frozen && !!onColumnsOrderChange;
-
-                            return (
-                                <SortableCellWrapper
-                                    key={`cell_wrapper_${column.key}`}
-                                    columnKey={column.key}
-                                    width={column.width}
-                                    isDragging={isDragging}
-                                    isDraggable={isDraggable}
-                                    frozen={column.frozen}
-                                >
-                                    <VirtualTableCell
-                                        dataKey={column.key}
-                                        cellRenderer={cellRenderer}
-                                        column={column}
-                                        columns={columns}
-                                        rowData={rowData}
-                                        cellData={cellData}
-                                        rowIndex={index}
-                                        columnIndex={columnIndex} />
-                                </SortableCellWrapper>
-                            );
-                        })}
-
-                        {includeAddColumn && <div className={"w-20"} />}
-
-                    </VirtualTableRow>
-                );
+                return <VirtualTableRowRenderer
+                    rowData={data ? data[index] : undefined}
+                    index={index}
+                    style={style}
+                    onRowClick={onRowClick}
+                    columns={columns}
+                    hoverRow={hoverRow}
+                    rowClassName={rowClassName}
+                    rowHeight={rowHeight}
+                    cellRenderer={cellRenderer}
+                    dragActive={Boolean(draggingColumnId)}
+                    // Read here rather than from this function's closure: the
+                    // component is created once, and a closure would keep the
+                    // first value for the life of the list.
+                    includeAddColumn={Boolean(AddColumnComponent)} />;
             }}
         </VirtualListContext.Consumer>;
     }, []);
@@ -614,13 +651,16 @@ function MemoizedList({
 const SafeLinkRenderer: React.FC<{
     text: string;
 }> = ({ text }) => {
-    const urlRegex = /https?:\/\/[^\s]+/g;
-    const htmlContent = text.replace(urlRegex, (url) => {
-        // For each URL found, replace it with an HTML <a> tag
-        return `<a href="${url}" class="underline" target="_blank">Link</a><br/>`;
-    });
-
+    // Error messages can quote data, so build elements instead of HTML.
+    // The capture group keeps the URLs in the split result (odd indexes).
+    const parts = text.split(/(https?:\/\/[^\s]+)/g);
     return (
-        <div className={"break-all"} dangerouslySetInnerHTML={{ __html: htmlContent }} />
+        <div className={"break-all"}>
+            {parts.map((part, i) => i % 2 === 1
+                ? <React.Fragment key={i}>
+                    <a href={part} className="underline" target="_blank" rel="noopener noreferrer">Link</a><br/>
+                </React.Fragment>
+                : part)}
+        </div>
     );
 };

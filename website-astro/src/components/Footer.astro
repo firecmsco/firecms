@@ -4,14 +4,15 @@ import SectionBackgroundAccents from "./SectionBackgroundAccents.astro";
 import LanguageSelect from "./LanguageSelect.astro";
 import { useTranslatedPath, useTranslations } from "../i18n/utils";
 
-const { lang = "en" } = Astro.props;
+const { lang = "en", localized = true } = Astro.props;
 const tp = useTranslatedPath(lang as any);
 const t = useTranslations(lang as any);
 
 const comparisons = await getCollection('comparisons');
 const compareLinks = (comparisons || []).map(c => ({
     label: c.data.title,
-    url: tp(`/compare/${c.id}`)
+    // Comparison pages are English-only, so no tp() prefix.
+    url: `/compare/${c.id}`
 }));
 
 const footerNavs = [
@@ -63,7 +64,7 @@ const footerNavs = [
     {
         title: t("footer.family") || "FireCMS Family",
         links: [
-            { label: "rebase.pro", url: "https://rebase.pro", external: true },
+            { label: "corabase.dev", url: "https://corabase.dev", external: true },
             { label: "dataki.ai", url: "https://dataki.ai", external: true },
         ],
     },
@@ -111,7 +112,7 @@ const footerNavs = [
             <div class="sm:flex sm:items-center sm:justify-between">
                 <span class="text-sm sm:text-center text-surface-400">© 2026 FireCMS. All Rights Reserved.</span>
                 <div class="flex gap-6 mt-4 sm:mt-0 items-center">
-                    <LanguageSelect />
+                    <LanguageSelect localized={localized} />
                     <a href="https://github.com/firecmsco" target="_blank" rel="noopener noreferrer"
                        data-track
                        id="footer-github"

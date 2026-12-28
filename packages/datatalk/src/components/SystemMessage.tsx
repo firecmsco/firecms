@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { EntityCollection, useTranslation } from "@firecms/core";
-import { MarkdownElement, parseMarkdown } from "../utils/parser";
-import { CodeBlock } from "./CodeBlock";
+import { MarkdownElement, parseMarkdown } from "../utils/parser.js";
+import { CodeBlock } from "./CodeBlock.js";
 import {
     Button,
     CheckIcon,
@@ -14,12 +14,13 @@ import {
     IconButton,
     Label,
     LoopIcon,
+    sanitizeHtml,
     Skeleton,
     TextField,
     ThumbDownOffAltIcon,
     Tooltip
 } from "@firecms/ui";
-import { FeedbackSlug } from "../types";
+import { FeedbackSlug } from "../types.js";
 
 export function SystemMessage({
                                   text,
@@ -70,7 +71,7 @@ export function SystemMessage({
             if (element.type === "html") {
                 return <div
                     className={"max-w-full prose dark:prose-invert prose-headings:font-title text-base text-surface-700 dark:text-surface-200"}
-                    dangerouslySetInnerHTML={{ __html: element.content }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(element.content) }}
                     key={index}/>;
             } else if (element.type === "code") {
                 return <CodeBlock key={index}

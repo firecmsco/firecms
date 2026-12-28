@@ -1,3 +1,21 @@
+const HEX_COLOR = /^#([0-9A-Fa-f]{3}){1,2}$/;
+
+/**
+ * A stored brand color in its long form, if the theme code below can read it, or the
+ * fallback.
+ *
+ * Project colors come from Firestore and can be anything: on 2026-11-10 one that
+ * wasn't hex, stored through the MCP server, made `darkenColor` throw inside an
+ * effect and took the whole project's CMS down.
+ */
+export function hexColorOr<T>(value: unknown, fallback: T): string | T {
+    if (typeof value !== "string") return fallback;
+    const color = value.trim();
+    if (!HEX_COLOR.test(color)) return fallback;
+    // Long, so the settings page's <input type="color"> doesn't show "#07F" as black.
+    return color.length === 4 ? "#" + color.slice(1).split("").map((digit) => digit + digit).join("") : color;
+}
+
 export function darkenColor(hexColor: string, darkenBy = 10): string {
     // Check input validity
     if (!/^#([0-9A-Fa-f]{3}){1,2}$/.test(hexColor)) {

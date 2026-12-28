@@ -2,16 +2,16 @@ import React, { useEffect, useState } from "react";
 
 import { Field, useFormex } from "@firecms/formex";
 
-import { FieldHelperText, LabelWithIconAndTooltip } from "../components";
-import { PropertyFieldBinding } from "../PropertyFieldBinding";
-import { EnumValuesChip } from "../../preview";
-import { FieldProps, FormContext, PropertyFieldBindingProps, PropertyOrBuilder } from "../../types";
-import { getDefaultValueFor, getIconForProperty, mergeDeep, } from "../../util";
-import { DEFAULT_ONE_OF_TYPE, DEFAULT_ONE_OF_VALUE } from "../../util/common";
+import { FieldHelperText, LabelWithIconAndTooltip } from "../components/index.js";
+import { PropertyFieldBinding } from "../PropertyFieldBinding.js";
+import { EnumValuesChip } from "../../preview/index.js";
+import { FieldProps, FormContext, PropertyFieldBindingProps, PropertyOrBuilder } from "../../types/index.js";
+import { getDefaultValueFor, getIconForProperty, mergeDeep, } from "../../util/index.js";
+import { DEFAULT_ONE_OF_TYPE, DEFAULT_ONE_OF_VALUE } from "../../util/common.js";
 import { cls, ExpandablePanel, paperMixin, Select, SelectItem, Typography, IconButton, CloseIcon } from "@firecms/ui";
-import { useClearRestoreValue } from "../useClearRestoreValue";
-import { ArrayContainer, ArrayEntryParams } from "../../components";
-import { useTranslation } from "../../hooks/useTranslation";
+import { useClearRestoreValue } from "../useClearRestoreValue.js";
+import { ArrayContainer, ArrayEntryParams } from "../../components/index.js";
+import { useTranslation } from "../../hooks/useTranslation.js";
 
 /**
  * If the `oneOf` property is specified, this fields render each array entry as
@@ -96,6 +96,7 @@ export function BlockFieldBinding<T extends Array<any>>({
         </div>
     );
 
+    const canAddElements = !property.disabled && !isSubmitting && !disabled && (property.canAddElements ?? true);
     const firstOneOfKey = Object.keys(property.oneOf.properties)[0];
     const body = <ArrayContainer value={value}
                                  className={"flex flex-col gap-3"}
@@ -104,7 +105,7 @@ export function BlockFieldBinding<T extends Array<any>>({
                                  buildEntry={buildEntry}
                                  onInternalIdAdded={setLastAddedId}
                                  disabled={isSubmitting || Boolean(property.disabled)}
-                                 canAddElements={!property.disabled}
+                                 canAddElements={canAddElements}
                                  onValueChange={(value) => setFieldValue(propertyKey, value)}
                                  newDefaultEntry={{
                                      [property.oneOf!.typeField ?? DEFAULT_ONE_OF_TYPE]: firstOneOfKey,

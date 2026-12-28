@@ -1,6 +1,6 @@
 # Data Import
 
-![data_import.png](/img/data_import.png)
+![data_import.png](https://firecms.co/img/data_import.png)
 
 The **Data Import Plugin** for FireCMS enables you to import collection data from JSON, CSV, XLSL (Excel) files directly
 into your
@@ -40,6 +40,10 @@ Use the `useImportPlugin` hook to create the import plugin and include it in the
 ### Example: Integrating the Data Import Plugin
 
 ```jsx
+import React from "react";
+import { CircularProgressCenter, FireCMS, useBuildModeController } from "@firecms/core";
+import { useFirebaseStorageSource } from "@firecms/firebase";
+import { useImportPlugin } from "@firecms/data_import";
 
 export function App() {
 

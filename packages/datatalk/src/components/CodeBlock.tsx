@@ -2,10 +2,10 @@ import React, { useEffect, useMemo, useState } from "react";
 import * as firestoreLibrary from "firebase/firestore";
 import { CircularProgressCenter, EntityCollection } from "@firecms/core";
 import { Button, cls, Paper, useDebounceValue } from "@firecms/ui";
-import { AutoHeightEditor } from "./AutoHeightEditor";
-import { extractStringLiterals } from "../utils/extract_literals";
-import { QueryTableResults } from "./QueryTableResults";
-import { DataTable } from "./DataTable";
+import { AutoHeightEditor } from "./AutoHeightEditor.js";
+import { extractStringLiterals } from "../utils/extract_literals.js";
+import { QueryTableResults } from "./QueryTableResults.js";
+import { DataTable } from "./DataTable.js";
 import { firestoreToCMSModel } from "@firecms/firebase";
 
 // @ts-ignore
@@ -13,14 +13,18 @@ window.firestoreLibrary = firestoreLibrary
 
 function ExecutionErrorView(props: { executionError: Error }) {
     const message = props.executionError.message;
-    const urlRegex = /https?:\/\/[^\s]+/g;
-    const htmlContent = message.replace(urlRegex, (url) => {
-        // For each URL found, replace it with an HTML <a> tag
-        return `<a href="${url}" target="_blank" class="underline">LINK</a><br/>`;
-    });
+    // Error messages can quote data, so build elements instead of HTML.
+    // The capture group keeps the URLs in the split result (odd indexes).
+    const parts = message.split(/(https?:\/\/[^\s]+)/g);
 
     return <div className={"w-full text-sm bg-red-100 dark:bg-red-800 p-4 rounded-lg"}>
-        <code className={"text-red-700 dark:text-red-300 break-all"} dangerouslySetInnerHTML={{ __html: htmlContent }}/>
+        <code className={"text-red-700 dark:text-red-300 break-all"}>
+            {parts.map((part, i) => i % 2 === 1
+                ? <React.Fragment key={i}>
+                    <a href={part} target="_blank" rel="noopener noreferrer" className="underline">LINK</a><br/>
+                </React.Fragment>
+                : part)}
+        </code>
     </div>;
 }
 

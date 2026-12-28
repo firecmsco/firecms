@@ -1,6 +1,6 @@
-import { DataSource, Entity, EntityCollection, EntityValues, FireCMSContext, SaveEntityProps, User } from "../../types";
-import { useDataSource } from "./useDataSource";
-import { asError, resolveCollection } from "../../util";
+import { DataSource, Entity, EntityCollection, EntityValues, FireCMSContext, SaveEntityProps, User } from "../../types/index.js";
+import { useDataSource } from "./useDataSource.js";
+import { asError, resolveCollection } from "../../util/index.js";
 
 /**
  * Which step of {@link saveEntityWithCallbacks} failed.

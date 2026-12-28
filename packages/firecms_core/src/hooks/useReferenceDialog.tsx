@@ -1,7 +1,7 @@
-import { useSideDialogsController } from "./useSideDialogsController";
-import { ReferenceSelectionInnerProps, ReferenceSelectionTable } from "../components";
+import { useSideDialogsController } from "./useSideDialogsController.js";
+import { ReferenceSelectionInnerProps, ReferenceSelectionTable } from "../components/index.js";
 import { useCallback } from "react";
-import { useNavigationController } from "./useNavigationController";
+import { useNavigationController } from "./useNavigationController.js";
 
 /**
  * This hook is used to open a side dialog that allows the selection
@@ -45,8 +45,8 @@ export function useReferenceDialog<M extends Record<string, any>>(referenceDialo
     }, [navigation, referenceDialogProps, sideDialogsController]);
 
     const close = useCallback(() => {
-        sideDialogsController.close();
-    }, [sideDialogsController]);
+        sideDialogsController.close(`reference_${referenceDialogProps.path}`);
+    }, [sideDialogsController, referenceDialogProps.path]);
 
     return {
         open,

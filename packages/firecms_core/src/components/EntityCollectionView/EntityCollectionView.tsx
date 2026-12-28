@@ -8,7 +8,6 @@ import {
     Entity,
     EntityAction,
     EntityCollection,
-    EntityReference,
     EntityTableController,
     FilterValues,
     PartialEntityCollection,
@@ -16,13 +15,13 @@ import {
     ResolvedProperty,
     SaveEntityProps,
     ViewMode
-} from "../../types";
+} from "../../types/index.js";
 import {
     EntityCollectionRowActions,
     EntityCollectionTable,
     useDataSourceTableController
-} from "../EntityCollectionTable";
-import { CollectionTableToolbar } from "../EntityCollectionTable/internal/CollectionTableToolbar";
+} from "../EntityCollectionTable/index.js";
+import { CollectionTableToolbar } from "../EntityCollectionTable/internal/CollectionTableToolbar.js";
 
 import {
     canCreateEntity,
@@ -35,8 +34,8 @@ import {
     resolveCollection,
     resolveEntityAction,
     resolveProperty
-} from "../../util";
-import { ReferencePreview } from "../../preview";
+} from "../../util/index.js";
+import { ReferencePreview } from "../../preview/index.js";
 import {
     saveEntityWithCallbacks,
     useAuthController,
@@ -47,30 +46,25 @@ import {
     useNavigationController,
     useSideEntityController,
     useTranslation
-} from "../../hooks";
-import { useBreadcrumbsController } from "../../hooks/useBreadcrumbsController";
-import { useUserConfigurationPersistence } from "../../hooks/useUserConfigurationPersistence";
-import { EntityCollectionViewActions } from "./EntityCollectionViewActions";
-import { EntityCollectionCardView } from "./EntityCollectionCardView";
-import { EntityCollectionBoardView } from "./EntityCollectionBoardView";
-import { CollectionDataErrorBanner } from "./CollectionDataErrorBanner";
-import { ViewModeToggle, KanbanPropertyOption } from "./ViewModeToggle";
+} from "../../hooks/index.js";
+import { useBreadcrumbsController } from "../../hooks/useBreadcrumbsController.js";
+import { useUserConfigurationPersistence } from "../../hooks/useUserConfigurationPersistence.js";
+import { EntityCollectionViewActions } from "./EntityCollectionViewActions.js";
+import { EntityCollectionCardView } from "./EntityCollectionCardView.js";
+import { EntityCollectionBoardView } from "./EntityCollectionBoardView.js";
+import { CollectionDataErrorBanner } from "./CollectionDataErrorBanner.js";
+import { ViewModeToggle, KanbanPropertyOption } from "./ViewModeToggle.js";
 import {
     AddIcon,
     Button,
     cls,
-    focusedDisabled,
-    IconButton,
     KeyboardTabIcon,
     Markdown,
-    Popover,
-    SearchIcon,
     Skeleton,
-    Tooltip,
     Typography
 } from "@firecms/ui";
 import { setIn } from "@firecms/formex";
-import { getSubcollectionColumnId } from "../EntityCollectionTable/internal/common";
+import { getSubcollectionColumnId } from "../EntityCollectionTable/internal/common.js";
 import {
     COLLECTION_GROUP_PARENT_ID,
     copyEntityAction,
@@ -81,16 +75,17 @@ import {
     UniqueFieldValidator,
     useColumnIds,
     useTableSearchHelper
-} from "../common";
-import { PopupFormField } from "../EntityCollectionTable/internal/popup_field/PopupFormField";
-import { GetPropertyForProps } from "../EntityCollectionTable/EntityCollectionTableProps";
-import { DeleteEntityDialog } from "../DeleteEntityDialog";
-import { useAnalyticsController } from "../../hooks/useAnalyticsController";
-import { useSelectionController } from "./useSelectionController";
-import { EntityCollectionViewStartActions } from "./EntityCollectionViewStartActions";
-import { addRecentId, getRecentIds } from "./utils";
-import { useScrollRestoration } from "../common/useScrollRestoration";
-import { entityCacheKey } from "../../util/entity_cache";
+} from "../common/index.js";
+import { PopupFormField } from "../EntityCollectionTable/internal/popup_field/PopupFormField.js";
+import { GetPropertyForProps } from "../EntityCollectionTable/EntityCollectionTableProps.js";
+import { DeleteEntityDialog } from "../DeleteEntityDialog.js";
+import { useAnalyticsController } from "../../hooks/useAnalyticsController.js";
+import { useSelectionController } from "./useSelectionController.js";
+import { EntityCollectionViewStartActions } from "./EntityCollectionViewStartActions.js";
+import { addRecentId } from "./utils.js";
+import { EntityIdHeaderWidget } from "./EntityIdHeaderWidget.js";
+import { useScrollRestoration } from "../common/useScrollRestoration.js";
+import { entityCacheKey } from "../../util/entity_cache.js";
 
 const DEFAULT_ENTITY_OPEN_MODE: "side_panel" | "full_screen" = "side_panel";
 
@@ -131,6 +126,12 @@ export type EntityCollectionViewProps<M extends Record<string, any>> = {
      */
     updateUrl?: boolean;
 
+    /**
+     * Called with the number of entities in the collection, with the current filters
+     * applied, each time it is counted: the count the breadcrumbs show.
+     */
+    onCountChange?: (count: number) => void;
+
 } & EntityCollection<M>;
 
 /**
@@ -166,6 +167,7 @@ export const EntityCollectionView = React.memo(
         isSubCollection,
         className,
         updateUrl,
+        onCountChange,
         ...collectionProp
     }: EntityCollectionViewProps<M>
     ) {
@@ -350,7 +352,7 @@ export const EntityCollectionView = React.memo(
             });
 
             if (collection) {
-                addRecentId(collection.id, clickedEntity.id);
+                addRecentId(fullIdPath ?? fullPath, clickedEntity.id);
             }
 
             // In a collection group the row's own path is the real one, so the row's segments
@@ -795,8 +797,9 @@ export const EntityCollectionView = React.memo(
         useEffect(() => {
             if (docsCount !== undefined) {
                 breadcrumbs.updateCount(fullPath, docsCount);
+                onCountChange?.(docsCount);
             }
-        }, [docsCount, fullPath, breadcrumbs.updateCount]);
+        }, [docsCount, fullPath, breadcrumbs.updateCount, onCountChange]);
 
         // EntitiesCount fetches count and updates breadcrumb - no visual rendering needed here
         const countFetcher = <EntitiesCount
@@ -1197,106 +1200,4 @@ function buildPropertyWidthOverwrite(key: string, width: number): PartialEntityC
         return { properties: { [parentKey]: buildPropertyWidthOverwrite(childKey.join("."), width) } } as PartialEntityCollection;
     }
     return { properties: { [key]: { columnWidth: width } } } as PartialEntityCollection;
-}
-
-function EntityIdHeaderWidget({
-    collection,
-    path,
-    pathSegments,
-    fullIdPath
-}: {
-    collection: EntityCollection,
-    path: string,
-    /** `path` split at its real segment boundaries, when the caller knows them. */
-    pathSegments?: string[],
-    fullIdPath: string
-}) {
-
-    const navigation = useNavigationController();
-    const [openPopup, setOpenPopup] = React.useState(false);
-    const [searchString, setSearchString] = React.useState("");
-    const [recentIds, setRecentIds] = React.useState<string[]>(getRecentIds(collection.id));
-    const sideEntityController = useSideEntityController();
-    const { t } = useTranslation();
-
-    const openEntityMode = collection?.openEntityMode ?? DEFAULT_ENTITY_OPEN_MODE;
-
-    return (
-        <Tooltip title={!openPopup ? t("find_by_id") : undefined} asChild={false}>
-            <Popover
-                open={openPopup}
-                onOpenChange={setOpenPopup}
-                sideOffset={0}
-                align={"start"}
-                alignOffset={-117}
-                trigger={
-                    <IconButton size={"small"}>
-                        <SearchIcon size={"small"} />
-                    </IconButton>
-                }>
-                <div
-                    className={cls("my-2 rounded-lg bg-surface-50 dark:bg-surface-950 text-surface-900 dark:text-white")}>
-                    <form noValidate={true}
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            if (!searchString) return;
-                            setOpenPopup(false);
-                            const entityId = searchString.trim();
-                            setRecentIds(addRecentId(collection.id, entityId));
-                            navigateToEntity({
-                                openEntityMode,
-                                collection,
-                                entityId,
-                                path,
-                                pathSegments,
-                                fullIdPath,
-                                sideEntityController,
-                                navigation
-                            })
-                        }}
-                        className={"w-96 max-w-full"}>
-
-                        <div className="flex p-2 w-full gap-2">
-                            <input
-                                autoFocus={openPopup}
-                                placeholder={t("find_entity_by_id")}
-                                // size={"small"}
-                                onChange={(e) => {
-                                    setSearchString(e.target.value);
-                                }}
-                                value={searchString}
-                                className={"rounded-lg bg-white dark:bg-surface-800 flex-grow bg-transparent outline-none p-2 " + focusedDisabled} />
-                            <Button variant={"text"}
-                                disabled={!(searchString.trim())}
-                                type={"submit"}
-                            ><KeyboardTabIcon /></Button>
-                        </div>
-                    </form>
-                    {recentIds && recentIds.length > 0 && <div className="flex flex-col gap-2 p-2">
-                        {recentIds.map(id => (
-                            <ReferencePreview reference={new EntityReference(id, path, undefined, pathSegments)}
-                                key={id}
-                                hover={true}
-                                onClick={() => {
-                                    setOpenPopup(false);
-                                    navigateToEntity({
-                                        openEntityMode,
-                                        collection,
-                                        entityId: id,
-                                        path,
-                                        pathSegments,
-                                        fullIdPath,
-                                        sideEntityController,
-                                        navigation
-                                    })
-                                }}
-                                includeEntityLink={false}
-                                size={"small"} />
-                        ))}
-                    </div>}
-                </div>
-            </Popover>
-
-        </Tooltip>
-    );
 }

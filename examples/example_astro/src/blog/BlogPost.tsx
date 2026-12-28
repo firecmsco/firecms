@@ -55,15 +55,31 @@ async function resolveUrl(app: any, path?: string): Promise<string | undefined> 
     }
 }
 
+// Only http(s), mailto, relative and anchor links: blocks javascript: URLs.
+function safeUrl(url: string): string {
+    return /^(https?:|mailto:|\/|#)/i.test(url.trim()) ? url : "#";
+}
+
+function escapeHtml(text: string): string {
+    return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+// The content comes from the CMS, so raw HTML in it is escaped before the
+// markdown is turned into tags: it would otherwise run on the public site.
 function renderMarkdown(md: string): string {
-    let html = md
+    let html = escapeHtml(md)
         .replace(/```([\s\S]*?)```/g, '<pre style="background:rgb(23,23,26);border-radius:0.75rem;padding:1rem;margin:1rem 0;overflow-x:auto;font-size:0.875rem;font-family:monospace;color:#b7b7bf"><code>$1</code></pre>')
         .replace(/`([^`]+)`/g, '<code style="background:rgb(23,23,26);padding:0.125rem 0.375rem;border-radius:0.25rem;color:#0070f4;font-size:0.875rem">$1</code>')
         .replace(/^### (.+)$/gm, '<h3 style="font-size:1.25rem;font-weight:600;color:#ffffff;margin:2rem 0 0.75rem">$1</h3>')
         .replace(/^## (.+)$/gm, '<h2 style="font-size:1.5rem;font-weight:700;color:#ffffff;margin:2.5rem 0 1rem">$1</h2>')
         .replace(/^# (.+)$/gm, '<h1 style="font-size:2rem;font-weight:700;color:#ffffff;margin:2.5rem 0 1rem">$1</h1>')
-        .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" style="border-radius:0.75rem;margin:1.5rem 0;max-width:100%" loading="lazy" />')
-        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" style="color:#0070f4" target="_blank" rel="noopener noreferrer">$1</a>')
+        .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) => `<img src="${safeUrl(src)}" alt="${alt}" style="border-radius:0.75rem;margin:1.5rem 0;max-width:100%" loading="lazy" />`)
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text, href) => `<a href="${safeUrl(href)}" style="color:#0070f4" target="_blank" rel="noopener noreferrer">${text}</a>`)
         .replace(/\*\*(.+?)\*\*/g, '<strong style="color:#ffffff;font-weight:600">$1</strong>')
         .replace(/\*(.+?)\*/g, '<em>$1</em>')
         .replace(/^[-*] (.+)$/gm, '<li style="margin-left:1rem;color:#b7b7bf;margin-bottom:0.25rem">$1</li>')

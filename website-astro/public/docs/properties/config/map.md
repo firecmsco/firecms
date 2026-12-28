@@ -4,6 +4,7 @@ In a map property you define child properties in the same way you define them
 at the entity schema level:
 
 ```tsx
+import { buildProperty } from "@firecms/core";
 
 const ctaProperty = buildProperty({
     dataType: "map",
@@ -67,9 +68,9 @@ When set to `true`, displays the child properties directly without being wrapped
 ---
 
 The widget that gets created is
-- [`MapFieldBinding`](https://firecms.co/docs/https://firecms.co/docs/api/functions/MapFieldBinding) Field that renders the children
+- [`MapFieldBinding`](https://firecms.co/docs/api/functions/MapFieldBinding) Field that renders the children
   property fields
 
 Links:
-- [API](https://firecms.co/docs/https://firecms.co/docs/api/interfaces/MapProperty)
+- [API](https://firecms.co/docs/api/interfaces/MapProperty)
 

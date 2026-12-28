@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { EditorState, Transaction, Plugin } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
-import { schema } from "./schema";
-import { markdownParser, markdownSerializer } from "./markdown";
-import { removeClassesFromJson } from "./utils/remove_classes";
+import { schema } from "./schema.js";
+import { markdownParser, markdownSerializer } from "./markdown.js";
+import { removeClassesFromJson } from "./utils/remove_classes.js";
 import { DOMParser as ProseMirrorDOMParser, DOMSerializer } from "prosemirror-model";
 
 export interface UseProseMirrorOptions {
@@ -31,7 +31,9 @@ export function useProseMirror(options: UseProseMirrorOptions) {
                 if (options.content.trim() === "") {
                     doc = schema.node("doc", null, [schema.node("paragraph")]);
                 } else if (options.content.startsWith("<")) {
-                    const temp = document.createElement("div");
+                    // An inert document: a div from the live document would
+                    // load <img> and run its onerror while being parsed.
+                    const temp = document.implementation.createHTMLDocument("").createElement("div");
                     temp.innerHTML = options.content;
                     doc = ProseMirrorDOMParser.fromSchema(schema).parse(temp);
                 } else {

@@ -1,3 +1,33 @@
+## [3.5.3] - 2026-11-15
+
+- **All packages: types resolve under `"moduleResolution": "nodenext"` and `"node16"`**:
+  - Named imports from every `@firecms/*` package failed to type-check in a project using `nodenext` or `node16`, the default `tsc --init` writes since TypeScript 5.9: `Module '"@firecms/core"' has no exported member 'buildCollection'`. The published declaration files used relative imports without a file extension, which ESM resolution rejects. They now import `./core/index.js` and `./x.js`, and projects using `bundler` or `node` resolution are unaffected.
+  - The packages build with `nodenext` themselves, so an import without an extension fails our build instead of reaching a release.
+
+## [3.5.2] - 2026-11-10
+
+- **MCP server (`@firecms/mcp-server`)**:
+  - `save_property` with a `namespace` puts the property inside that map property (dotted for a map within a map), and into its `propertiesOrder` when it has one. It used to write a literal dotted key such as `meta.color` at the root of the schema, where the CMS never reads it. A namespace that doesn't exist or isn't a map is an error, and `delete_property` also removes a dotted root key an earlier version wrote.
+  - `update_project_colors` takes only `#rgb` or `#rrggbb`, and sends a short color in long form. A color that wasn't hex crashed the project's CMS on load. `update_default_locale` takes FireCMS locale keys (`enUS`, `ptBR`), sends other spellings as their key (`en_US` as `enUS`) and refuses the rest, naming the closest one. `update_project_name` refuses an empty name.
+  - `list_documents` filters on dates, references and geopoints, given in the form documents are returned in (`{_seconds,_nanoseconds}`, `{_ref}`, `{_lat,_long}`).
+  - `import_documents` with `merge: true` merges into documents that exist and creates the ones that don't, instead of failing the whole batch on the first missing document. When some documents fail to write, it says how many were imported and lists the ones that failed with the reason, instead of reporting success.
+  - The published color pattern accepts uppercase hex in clients that check arguments against the schema.
+  - The hosted transport reports why it refuses a request (HTTP method, headers, protocol version, JSON-RPC methods; never params or credentials) to a new `onError` option of `handleHostedMcpRequest`, by default a warning on stderr.
+- **FireCMS Cloud (`@firecms/cloud`)**:
+  - A stored brand color or default locale the CMS can't read falls back to the default instead of taking the whole CMS down. A short color such as `#07F` is read as `#0077ff`, so the settings page's color picker no longer shows it as black.
+- **Core (`@firecms/core`)**:
+  - Date fields no longer crash with a region locale key (`ptBR`, `enUS`): the key is converted to its language tag for `Intl.DateTimeFormat`. `resolveLocale` is exported, and `"en"` joins the `Locale` type.
+  - Links work in a side panel with unsaved changes. Its guard cancelled every same-host link click; it now keeps only the browser's "Leave site?" prompt, and closing a dirty panel still asks before discarding.
+  - "Create and close" on an entity added from a reference dialog no longer closes the entity being edited under the dialog. `SideDialogsController.close(key)` closes a panel without a URL from under another one.
+  - Find by id offers only the ids opened under the same parent (a subcollection used to share the list across parents), remembers only ids that exist, and ignores an id of only spaces.
+  - A side panel shows its subcollection's path, name and count in its own top bar, and small screens fold the breadcrumbs onto two lines instead of hiding them. `EntityCollectionView` takes an optional `onCountChange`.
+  - Block array fields respect `canAddElements` (#1028), and home page cards respect `disabled` (#1008). The rich text editor's link selector no longer submits the surrounding form, and says when a URL is invalid (#1007).
+- **Firestore explorer (`@firecms/firebase_admin`)**:
+  - Date and reference filters match. They were sent as an ISO string and a plain path, which Firestore never matched against a Timestamp or a DocumentReference.
+- **CLI (`@firecms/cli`)**:
+  - **New `firecms migrate rowy`.** It reads a Rowy project's table settings from `_rowy_` and writes one FireCMS collection per table, the scripts Rowy ran (to port by hand) and a `MIGRATION_REPORT.md`. It reads configuration only, never documents, signs in with your gcloud account, and `--input` reads the configuration from JSON instead.
+  - `firecms deploy` refuses a Cloud build that imports federation chunks it never built, such as `firebase/functions` instead of `@firebase/functions`, and names the imports to change. Such a build used to deploy, then fail with "Error loading remote config".
+
 ## [3.5.1] - 2026-09-30
 
 - **MCP server (`@firecms/mcp-server`)**:
@@ -898,8 +928,8 @@ const userManagement = useBuildUserManagement({
 ## [3.0.0-beta.1] - 2024-02-01
 
 The first beta release of FireCMS v3.0.0.
-Check all the new features and improvements in the [documentation](./what_is_new_v3)
-and the [migration guide](./cloud/migrating_from_v2).
+Check all the new features and improvements in the [documentation](https://firecms.co/docs/what_is_new_v3)
+and the [migration guide](https://firecms.co/docs/cloud/migrating_from_v2).
 
 ## [2.2.0] - 2023-11-09
 
@@ -1057,8 +1087,8 @@ While still in beta, we consider this version stable enough to be used in
 production.
 
 > All changes related to V2 alpha are currently bundled in these documents:
-> - [What's new in version 2.0.0](https://firecms.co/docs/new_in_v2)
-> - [Migration guide from version 1.x to 2.0.0](https://firecms.co/docs/migrating_from_v1)
+> - [What's new in version 2.0.0](https://github.com/firecmsco/firecms/blob/v2.0.0/website/docs/new_in_v2.md)
+> - [Migration guide from version 1.x to 2.0.0](https://github.com/firecmsco/firecms/blob/v2.0.0/website/docs/migrating_from_v1.md)
 
 > The changelog for 1.0.0 versions and previous versions can be
-> found [here](https://firecms.co/docs/1.0.0/changelog)
+> found [here](https://github.com/firecmsco/firecms/blob/v2.0.0/website/versioned_docs/version-1.0.0/CHANGELOG.md)

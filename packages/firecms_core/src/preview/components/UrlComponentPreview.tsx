@@ -1,12 +1,12 @@
 import React, { useMemo } from "react";
 
-import { ImagePreview } from "./ImagePreview";
-import { getThumbnailMeasure } from "../util";
-import { PreviewType } from "../../types";
-import { PreviewSize } from "../PropertyPreviewProps";
+import { ImagePreview } from "./ImagePreview.js";
+import { getThumbnailMeasure, sanitizeUrl } from "../util.js";
+import { PreviewType } from "../../types/index.js";
+import { PreviewSize } from "../PropertyPreviewProps.js";
 import { cls, DescriptionIcon, OpenInNewIcon, Tooltip, Typography } from "@firecms/ui";
-import { EmptyValue } from "./EmptyValue";
-import { useTranslation } from "../../hooks/useTranslation";
+import { EmptyValue } from "./EmptyValue.js";
+import { useTranslation } from "../../hooks/useTranslation.js";
 
 /**
  * @group Preview components
@@ -34,7 +34,7 @@ export function UrlComponentPreview({
         if (!url || !url.trim()) return <EmptyValue />;
         return (
             <a className="flex gap-4 break-words items-center font-medium text-primary visited:text-primary dark:visited:text-primary dark:text-primary"
-                href={url}
+                href={sanitizeUrl(url)}
                 rel="noopener noreferrer"
                 onMouseDown={(e: React.MouseEvent) => {
                     e.preventDefault();
@@ -62,7 +62,7 @@ export function UrlComponentPreview({
         return (
             <Tooltip title={hint}>
                 <a
-                    href={url}
+                    href={sanitizeUrl(url)}
                     rel="noopener noreferrer"
                     target="_blank"
                     onClick={(e) => e.stopPropagation()}

@@ -50,7 +50,10 @@ async function resolveCodeBlocks(mdxFilePath) {
     // Parse frontmatter
     const parsed = matter(mdxContent);
     const frontmatter = parsed.data;
-    const content = parsed.content;
+    // The imports below are the MDX file's own. The ones inside fenced code blocks are part of
+    // the examples, and stripping them left every example in llms.txt without its import paths,
+    // so set the fences aside until the MDX imports are gone.
+    const { text: content, restore: restoreFences } = setAsideFencedCode(parsed.content);
 
     // Regex to match ALL import statements
     const importPattern = /^import\s+[\s\S]+?\s+from\s+['"](.*?)['"];?$/gm;
@@ -119,8 +122,60 @@ async function resolveCodeBlocks(mdxFilePath) {
     });
 
     // Remove multiple new lines for cleaner output
-    const finalResolvedContent = contentWithoutImports.replace(/\n{3,}/g, "\n\n");
+    const finalResolvedContent = restoreFences(contentWithoutImports).replace(/\n{3,}/g, "\n\n");
     return finalResolvedContent;
+}
+
+/**
+ * Replaces each fenced code block with a placeholder line, and returns a function that puts
+ * them back. A fence closes on a line of at least as many of the same character.
+ * @param {string} content
+ * @returns {{ text: string, restore: (text: string) => string }}
+ */
+function setAsideFencedCode(content) {
+    const fences = [];
+    const out = [];
+    let open = null;
+    for (const line of content.split("\n")) {
+        const marker = line.match(/^\s*(`{3,}|~{3,})/)?.[1];
+        if (!open) {
+            if (marker) {
+                open = { marker, lines: [line] };
+            } else {
+                out.push(line);
+            }
+        } else {
+            open.lines.push(line);
+            if (marker && marker[0] === open.marker[0] && marker.length >= open.marker.length && /^\s*[`~]+\s*$/.test(line)) {
+                out.push(`\u0000FENCE${fences.length}\u0000`);
+                fences.push(open.lines.join("\n"));
+                open = null;
+            }
+        }
+    }
+    // An unclosed fence runs to the end of the file, as in Markdown.
+    if (open) {
+        out.push(`\u0000FENCE${fences.length}\u0000`);
+        fences.push(open.lines.join("\n"));
+    }
+    return {
+        text: out.join("\n"),
+        restore: (text) => text.replace(/\u0000FENCE(\d+)\u0000/g, (_, i) => fences[Number(i)])
+    };
+}
+
+/**
+ * Turns the links in a page into full URLs, resolved the way the browser resolves them on the site:
+ * against the page URL with its trailing slash (`docs/collections/index` is served at `/docs/collections/`).
+ * @param {string} content - The page markdown.
+ * @param {string} slug - The page slug, e.g. `docs/collections/index`.
+ * @returns {string} - The markdown with `](/...)`, `](./...)` and `](../...)` links made absolute.
+ */
+function absoluteLinks(content, slug) {
+    const pageUrl = `https://firecms.co/${slug.replace(/(^|\/)index$/, "")}/`;
+    // Links inside code samples are code, not links
+    const { text, restore } = setAsideFencedCode(content);
+    return restore(text.replace(/\]\((\/(?!\/)[^)\s]*|\.\.?\/[^)\s]*)/g, (match, target) => `](${new URL(target, pageUrl).href}`));
 }
 
 /**
@@ -228,18 +283,14 @@ async function buildSlugMap(directoryPath, slugMap) {
                 try {
                     const resolvedMdx = await resolveCodeBlocks(mdxFilePath);
                     // Prepend the title in H1 format
-                    const contentToAppend = `# ${title}\n${resolvedMdx}\n`;
+                    const contentToAppend = absoluteLinks(`# ${title}\n${resolvedMdx}\n`, slug);
                     // Append the resolved content to the output file
                     result += contentToAppend;
-                    
+
                     // Write the individual .md file for direct access
                     const individualMdPath = path.join("./public", `${slug}.md`);
                     fs.mkdirSync(path.dirname(individualMdPath), { recursive: true });
-                    // Process relative links for the individual file to be absolute
-                    let individualContent = contentToAppend;
-                    individualContent = individualContent.replaceAll("](./", "](https://firecms.co/docs/");
-                    individualContent = individualContent.replaceAll("../", "https://firecms.co/docs/");
-                    fs.writeFileSync(individualMdPath, individualContent, "utf-8");
+                    fs.writeFileSync(individualMdPath, contentToAppend, "utf-8");
                     
                     processedCount++;
                 } catch (error) {
@@ -252,8 +303,6 @@ async function buildSlugMap(directoryPath, slugMap) {
 
         result = result.replaceAll("# ", "## "); // Convert H1 to H2 and so on
         result = intro + result; // Add the intro to the beginning
-        result = result.replaceAll("](./", "](https://firecms.co/docs/"); // Replace relative links with absolute links
-        result = result.replaceAll("](../", "](https://firecms.co/docs/"); // Replace relative links with absolute links
 
         await fs.promises.appendFile(outputFilePath, result, "utf-8");
 

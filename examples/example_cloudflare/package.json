@@ -1,0 +1,42 @@
+{
+  "name": "firecms-example-cloudflare",
+  "version": "3.4.0",
+  "private": true,
+  "type": "module",
+  "description": "FireCMS on Cloudflare: D1 tables, R2 files, Durable Object realtime, Cloudflare Access",
+  "dependencies": {
+    "@firecms/cloudflare": "workspace:^3.4.0",
+    "@firecms/core": "workspace:^3.4.0",
+    "@firecms/ui": "workspace:^3.4.0",
+    "@fontsource/jetbrains-mono": "^5.2.8",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "react-router": "^6.30.2",
+    "react-router-dom": "^6.30.2",
+    "typeface-rubik": "^1.1.13"
+  },
+  "scripts": {
+    "db:setup": "npm run db:migrate && npm run db:seed",
+    "db:migrate": "wrangler d1 migrations apply firecms-example --local",
+    "db:seed": "wrangler d1 execute firecms-example --local --file=seed.sql",
+    "db:reset": "rm -rf .wrangler/state && npm run db:setup",
+    "predev": "test -f .dev.vars || cp .dev.vars.example .dev.vars",
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p worker/tsconfig.json",
+    "deploy:worker": "vite build && wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.70.2",
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@tailwindcss/typography": "^0.5.19",
+    "@tailwindcss/vite": "^4.1.17",
+    "@types/react": "^19.2.3",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^4.7.0",
+    "tailwindcss": "^4.1.17",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.4",
+    "wrangler": "^4.170.0"
+  }
+}

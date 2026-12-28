@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { EditorState, Transaction, Plugin } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
-import { schema } from "../schema";
-import { corePlugins } from "../plugins";
-import { parser } from "../markdown";
-import { nodeViews } from "../nodeViews";
-import { createDropImagePlugin } from "../extensions/Image";
+import { schema } from "../schema.js";
+import { corePlugins } from "../plugins/index.js";
+import { parser } from "../markdown.js";
+import { nodeViews } from "../nodeViews/index.js";
+import { createDropImagePlugin } from "../extensions/Image.js";
 import { columnResizing, tableEditing } from "prosemirror-tables";
 
 const trailingNodePlugin = new Plugin({
@@ -72,7 +72,9 @@ export function useProseMirror({ initialContent, editable = true, handleImageUpl
                 // Strip inline styles and classes from pasted HTML so we don't
                 // get textStyle marks (color, font-size, etc.) that have no
                 // markdown representation. This makes paste look consistent.
-                const div = document.createElement("div");
+                // An inert document: a div from the live document would load
+                // <img> and run its onerror while being parsed.
+                const div = document.implementation.createHTMLDocument("").createElement("div");
                 div.innerHTML = html;
                 div.querySelectorAll("*").forEach((el) => {
                     el.removeAttribute("style");

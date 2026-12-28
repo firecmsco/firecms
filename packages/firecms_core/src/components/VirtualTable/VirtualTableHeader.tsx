@@ -1,9 +1,9 @@
 import React, { RefObject, useCallback, useEffect, useState } from "react";
 import equal from "react-fast-compare";
 
-import { VirtualTableColumn, VirtualTableSort, VirtualTableWhereFilterOp } from "./VirtualTableProps";
-import { useTranslation } from "../../hooks";
-import { ErrorBoundary } from "../ErrorBoundary";
+import { VirtualTableColumn, VirtualTableSort, VirtualTableWhereFilterOp } from "./VirtualTableProps.js";
+import { useTranslation } from "../../hooks/index.js";
+import { ErrorBoundary } from "../ErrorBoundary.js";
 import {
     ArrowUpwardIcon,
     Badge,
@@ -14,6 +14,7 @@ import {
     IconButton,
     Popover
 } from "@firecms/ui";
+import { columnWidth } from "./columnVars.js";
 
 interface FilterFormProps<T> {
     column: VirtualTableColumn<T>;
@@ -103,8 +104,9 @@ export const VirtualTableHeader = React.memo<VirtualTableHeaderProps<any>>(
                     )}
                     style={{
                         left: column.frozen ? 0 : undefined,
-                        minWidth: column.width,
-                        maxWidth: column.width
+                        // The live width while this column's edge is dragged.
+                        minWidth: columnWidth(columnIndex, column.width),
+                        maxWidth: columnWidth(columnIndex, column.width)
                     }}
                     onMouseEnter={() => setOnHover(true)}
                     onMouseMove={() => setOnHover(true)}

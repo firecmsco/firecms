@@ -1,11 +1,11 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { useSideDialogsController } from "../hooks";
-import { EntitySidePanelProps, SideDialogPanelProps } from "../types";
+import { useSideDialogsController } from "../hooks/index.js";
+import { EntitySidePanelProps, SideDialogPanelProps } from "../types/index.js";
 import { Sheet } from "@firecms/ui";
-import { useNavigationUnsavedChangesDialog } from "../internal/useUnsavedChangesDialog";
-import { ErrorBoundary } from "../components";
-import { UnsavedChangesDialog } from "../components/UnsavedChangesDialog";
-import { EntitySidePanel } from "./EntitySidePanel";
+import { useLeavePageConfirmation } from "../internal/useLeavePageConfirmation.js";
+import { ErrorBoundary } from "../components/index.js";
+import { UnsavedChangesDialog } from "../components/UnsavedChangesDialog.js";
+import { EntitySidePanel } from "./EntitySidePanel.js";
 
 export type SideDialogController = {
     blocked: boolean,
@@ -123,14 +123,7 @@ function SideDialogView({
 
     const sideDialogsController = useSideDialogsController();
 
-    const {
-        navigationWasBlocked,
-        handleOk: handleNavigationOk,
-        handleCancel: handleNavigationCancel
-    } = useNavigationUnsavedChangesDialog(
-        blocked && !drawerCloseRequested,
-        () => setBlocked(false)
-    );
+    useLeavePageConfirmation(blocked && !drawerCloseRequested);
 
     useEffect(() => {
         if (panel)
@@ -140,7 +133,7 @@ function SideDialogView({
     const handleDrawerCloseOk = () => {
         setBlocked(false);
         setDrawerCloseRequested(false);
-        sideDialogsController.close();
+        sideDialogsController.close(panel?.key);
         panel?.onClose?.();
     };
 
@@ -152,7 +145,7 @@ function SideDialogView({
         if (blocked && !force) {
             setDrawerCloseRequested(true);
         } else {
-            sideDialogsController.close();
+            sideDialogsController.close(panel?.key);
             panel?.onClose?.();
         }
     };
@@ -212,8 +205,8 @@ function SideDialogView({
 
             <UnsavedChangesDialog
                 open={drawerCloseRequested}
-                handleOk={drawerCloseRequested ? handleDrawerCloseOk : handleNavigationOk}
-                handleCancel={drawerCloseRequested ? handleDrawerCloseCancel : handleNavigationCancel}
+                handleOk={handleDrawerCloseOk}
+                handleCancel={handleDrawerCloseCancel}
                 body={blockedNavigationMessage} />
 
         </SideDialogContext.Provider>

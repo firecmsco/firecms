@@ -73,9 +73,10 @@ export const textLoadingDecorationPlugin = () => {
                         const container = document.createElement("span");
                         container.className = "loading-decoration";
 
-                        // Sanitize and append HTML
+                        // The streamed AI completion, shown as text: it can
+                        // echo document content, so never parse it as HTML.
                         if (loadingHtml) {
-                            container.innerHTML = loadingHtml;
+                            container.textContent = loadingHtml;
                         } else {
                             const span = document.createElement("span");
                             span.innerText = "loading...";

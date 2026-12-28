@@ -14,11 +14,12 @@ import {
     Typography
 } from "@firecms/ui";
 import { ErrorView, FireCMSLogo, LanguageToggle, useModeController, useTranslation } from "@firecms/core";
-import { GoogleLoginButton } from "./GoogleLoginButton";
-import { FireCMSBackend } from "../../types";
+import { GoogleLoginButton } from "./GoogleLoginButton.js";
+import { FireCMSBackend } from "../../types/index.js";
 import { LoginButton } from "@firecms/firebase";
-import { CloudUserPasswordForm } from "./CloudUserPasswordForm";
-import { describeGraduatedPrice, formatAmount, preferredCurrency } from "../../utils/pro_pricing";
+import { CloudUserPasswordForm } from "./CloudUserPasswordForm.js";
+import { describeGraduatedPrice, formatAmount, preferredCurrency } from "../../utils/pro_pricing.js";
+import { useAbandonmentReporter } from "../../hooks/useAbandonmentReporter.js";
 
 export interface FireCMSCloudLoginViewProps {
     fireCMSBackend: FireCMSBackend;
@@ -75,6 +76,27 @@ export function FireCMSCloudLoginView({
     const [fadeIn, setFadeIn] = useState(false);
     const [passwordLoginSelected, setPasswordLoginSelected] = useState(false);
 
+    // Why people leave this screen is the funnel's largest unknown: between a
+    // third and a half of everyone who reaches it never clicks any method. These
+    // two refs are what the view has to say about such a visitor; the reporting
+    // itself is useAbandonmentReporter's.
+    const timesBlockedRef = React.useRef(0);
+    const termsAcceptedRef = React.useRef(false);
+
+    const { markResolved } = useAbandonmentReporter((reason, secondsOnScreen) => {
+        onAnalyticsEvent?.("view_abandoned", {
+            reason,
+            seconds_on_screen: secondsOnScreen,
+            terms_accepted: termsAcceptedRef.current,
+            times_blocked: timesBlockedRef.current
+        });
+    });
+
+    const attemptMethod = (event: string) => {
+        markResolved();
+        onAnalyticsEvent?.(event);
+    };
+
     // The consent checkbox gates sign in, but it used to do it by disabling both
     // buttons, so a click landed on a dead control that never said why. Roughly
     // a third of everyone who reached this screen left without attempting any
@@ -86,7 +108,8 @@ export function FireCMSCloudLoginView({
             return true;
         }
         setTermsMissing(true);
-        onAnalyticsEvent?.("terms_required_blocked");
+        timesBlockedRef.current += 1;
+        onAnalyticsEvent?.("terms_required_blocked", { times_blocked: timesBlockedRef.current });
         termsRowRef.current?.querySelector("button")?.focus();
         return false;
     };
@@ -95,7 +118,16 @@ export function FireCMSCloudLoginView({
         const timer = setTimeout(() => {
             setFadeIn(true);
         }, 10);
-        onAnalyticsEvent?.("view_displayed", { variant });
+        onAnalyticsEvent?.("view_displayed", {
+            variant,
+            terms_required: includeTermsAndNewsLetter,
+            admin_scopes: includeGoogleAdminScopes,
+            // Narrow is the stacked one-column layout, so a drop-off that is
+            // only happening on phones can be told from a general one.
+            layout: typeof window === "undefined"
+                ? "unknown"
+                : (window.innerWidth < 1024 ? "narrow" : "wide")
+        });
         return () => clearTimeout(timer);
     }, [onAnalyticsEvent, variant]);
 
@@ -170,7 +202,7 @@ export function FireCMSCloudLoginView({
 
                         <GoogleLoginButton
                             onClick={() => {
-                                onAnalyticsEvent?.("google_attempt");
+                                attemptMethod("google_attempt");
                                 fireCMSBackend.googleLogin(includeGoogleAdminScopes).then((user) => {
                                     onAnalyticsEvent?.("google_success");
                                 }).catch((error) => {
@@ -306,7 +338,9 @@ export function FireCMSCloudLoginView({
                                     checked={termsAccepted}
                                     onCheckedChange={(checked) => {
                                         setTermsAccepted(checked);
+                                        termsAcceptedRef.current = checked;
                                         if (checked) setTermsMissing(false);
+                                        onAnalyticsEvent?.("terms_toggled", { accepted: checked });
                                     }}
                                     size="small"
                                 />
@@ -353,7 +387,7 @@ export function FireCMSCloudLoginView({
                     {!passwordLoginSelected && <GoogleLoginButton
                         onClick={() => {
                             if (!consentSatisfied()) return;
-                            onAnalyticsEvent?.("google_attempt");
+                            attemptMethod("google_attempt");
                             fireCMSBackend.googleLogin(includeGoogleAdminScopes).then((user) => {
                                 onAnalyticsEvent?.("google_success");
                                 if (subscribeToNewsletter && user?.email) {
@@ -369,7 +403,7 @@ export function FireCMSCloudLoginView({
                         icon={<MailIcon size={24}/>}
                         onClick={() => {
                             if (!consentSatisfied()) return;
-                            onAnalyticsEvent?.("password_method_selected");
+                            attemptMethod("password_method_selected");
                             setPasswordLoginSelected(true);
                         }}/>}
 
